@@ -11,6 +11,10 @@ drop policy if exists "cars are readable by everyone" on public.cars;
 create policy "cars are readable by everyone"
   on public.cars for select using (true);
 
+-- Sem a opção "Grant API access to new tables automatically" do painel, a API só enxerga a tabela depois destes grants.
+-- Usuário anônimo usa a role authenticated; o catálogo também é público pra leitura.
+grant select on public.cars to anon, authenticated;
+
 -- O catálogo é escrito só pelo seed (role postgres, que ignora o RLS). Não há policy de insert nem update.
 
 -- id é texto porque o app gera o id da build (src/storage/buildFromDraft.ts). A chave inclui o dono
@@ -34,3 +38,5 @@ create policy "users manage their own builds"
   on public.builds for all
   using (auth.uid() = user_id)
   with check (auth.uid() = user_id);
+
+grant select, insert, update, delete on public.builds to authenticated;
