@@ -186,7 +186,9 @@ Antes de abrir ao público: CORS liberando só o domínio do site, limite de req
 
 ## 7. Etapa F: qualidade e integração contínua
 
-GitHub Actions a cada pull request, em Node 22:
+**Estado:** feito em `.github/workflows/ci.yml`. Roda a cada push na `main` e a cada pull request, em Node 22 (lido do `.nvmrc`), e inclui o export da web.
+
+Os passos:
 
 ```bash
 npm ci

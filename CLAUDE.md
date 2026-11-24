@@ -97,6 +97,8 @@ O comportamento do app está especificado em `docs/spec.md`, em português. O pl
 
 **Serviços e configuração.** `src/services/assistant.ts` expõe uma interface: offline por padrão, e HTTP (`POST {EXPO_PUBLIC_API_URL}/api/assistant`) quando a variável existe. `src/config/env.ts` lê as variáveis `EXPO_PUBLIC_*` (públicas, nunca segredo; veja `.env.example`).
 
+**CI.** `.github/workflows/ci.yml` roda tsc, verify:engine, expo-doctor e o export da web em push na `main` e em pull request.
+
 **Deploy.** `app.json` (identificador provisório `com.gustavothemyus.garage64`), `eas.json` (perfil `preview` gera APK), `vercel.json` (`buildCommand`, `outputDirectory: dist` e a rewrite de página única), `public/` (manifesto e ícones do PWA). O ícone do app (iOS, Android, web, splash) é o Mustang Shelby recortado sobre fundo preto (`assets/images/` e `public/`).
 
 ---

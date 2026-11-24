@@ -139,7 +139,7 @@ In the order I plan to do them. Each step is detailed in [`docs/deploy.md`](docs
 
 1. **Put the web build online.** Create the Vercel project from this repository and leave every setting at its default except Framework Preset, which is `Other`. The build command, the output folder, the single page rewrite, the PWA files and the Node version are already set up in the repository, so this only needs the account.
 2. **Build the Android APK** with `eas build -p android --profile preview` and share the install link. Confirm the app identifier `com.gustavothemyus.garage64` first, because it cannot change after publishing.
-3. **Add continuous integration:** type check, `expo-doctor` and `verify:engine` on every pull request.
+3. **Continuous integration** is in place (`.github/workflows/ci.yml`): type check, `verify:engine`, `expo-doctor` and the web export on every push to `main` and every pull request.
 4. **Supabase (spec phase 2).** The code is written (repositories, anonymous sign-in, SQL, seed). What is left is creating the project, running the SQL and setting the two variables, see [Database setup](#database-setup). Sharing builds between devices needs a real login, which is not built yet.
 5. **Next.js API (spec phases 3 and 4).** Move the calculation to the server and answer the Assistant through `POST /api/assistant`. The app already speaks that contract once `EXPO_PUBLIC_API_URL` is set.
 6. **Native iOS build through TestFlight** (optional, needs a paid Apple developer account).
