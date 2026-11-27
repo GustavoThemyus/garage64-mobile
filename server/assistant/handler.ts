@@ -1,6 +1,7 @@
 import { askGemini } from "./gemini";
 import { consumeQuota } from "./quota";
 import { parseRequest } from "./request";
+import { readFirstName } from "./user";
 
 type Dependencies = {
   env: Record<string, string | undefined>;
@@ -54,7 +55,9 @@ export function createAssistantHandler({ env, fetch, log = console.error }: Depe
       if (quota === "unauthorized") return reply(401, { error: "unauthorized" });
       if (quota === "exceeded") return reply(429, { error: "quota_exceeded" });
 
-      const answer = await askGemini(turns, { apiKey, model: env.GEMINI_MODEL, fetch, log });
+      const userName = await readFirstName({ supabaseUrl, supabaseKey, token, fetch });
+      const options = { apiKey, model: env.GEMINI_MODEL, fetch, log, userName };
+      const answer = await askGemini(turns, options);
       return reply(200, { reply: answer });
     } catch (error) {
       log(error);

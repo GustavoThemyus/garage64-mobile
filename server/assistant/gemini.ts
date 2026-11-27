@@ -3,7 +3,7 @@ import { Turn } from "./request";
 
 const ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/interactions";
 const API_REVISION = "2026-05-20";
-// A soma dos dois tempos mais a cota (5 s) precisa caber nos 45 s que o app espera.
+// A soma dos dois tempos, da cota (5 s) e do nome (3 s) precisa caber nos 45 s que o app espera.
 export const PRIMARY = { model: "gemini-3.6-flash", timeoutMs: 18_000 };
 // reserva pra quando o principal estiver sem vaga, lento ou com o limite gratuito esgotado
 export const FALLBACK = { model: "gemini-3.5-flash-lite", timeoutMs: 12_000 };
@@ -15,6 +15,7 @@ type Options = {
   model?: string;
   fetch: typeof fetch;
   log?: (error: unknown) => void;
+  userName?: string | null;
 };
 
 function toInput(turns: Turn[]) {
@@ -57,7 +58,7 @@ async function askModel(
     },
     body: JSON.stringify({
       model,
-      system_instruction: buildSystemPrompt(new Date()),
+      system_instruction: buildSystemPrompt(new Date(), options.userName),
       input: toInput(turns),
       generation_config: { thinking_level: THINKING_LEVEL },
       // o histórico vem do app a cada pergunta; nada fica guardado no Google como conversa

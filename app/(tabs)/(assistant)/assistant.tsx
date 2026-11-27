@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   FlatList,
@@ -10,6 +10,7 @@ import {
   View,
 } from "react-native";
 
+import { useAuth } from "@/src/auth/AuthProvider";
 import { Composer } from "@/src/components/chat/Composer";
 import { MessageBubble } from "@/src/components/chat/MessageBubble";
 import { assistantService } from "@/src/services";
@@ -35,6 +36,15 @@ export default function AssistantScreen() {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState("");
   const [pending, setPending] = useState(false);
+  const { sessionKey } = useAuth();
+  const currentSession = useRef(sessionKey);
+
+  // a conversa é de quem estava na sessão
+  useEffect(() => {
+    currentSession.current = sessionKey;
+    setMessages([]);
+    setPending(false);
+  }, [sessionKey]);
 
   async function send(raw: string) {
     const text = raw.trim();
@@ -45,11 +55,16 @@ export default function AssistantScreen() {
     setMessages(history);
     setInput("");
     setPending(true);
+    const startedIn = sessionKey;
+    // resposta que chega depois da troca de usuário é descartada
+    const stale = () => currentSession.current !== startedIn;
 
     try {
       const reply = await assistantService.sendMessage(messages, text);
+      if (stale()) return;
       setMessages([...history, { id: newId(), role: "assistant", text: reply }]);
     } catch (error) {
+      if (stale()) return;
       const text =
         error instanceof AssistantUnavailableError
           ? error.message
@@ -59,7 +74,7 @@ export default function AssistantScreen() {
         { id: newId(), role: "assistant", text, isError: true },
       ]);
     } finally {
-      setPending(false);
+      if (!stale()) setPending(false);
     }
   }
 
@@ -87,7 +102,7 @@ export default function AssistantScreen() {
               Cars, mechanics, history, motorsport and your builds.
             </Text>
             <Text style={[styles.introNote, { color: theme.textSecondary }]}>
-              Answers come from Google Gemini and may be reviewed by Google. Do not share personal data.
+              Answers come from Google Gemini and may be reviewed by Google. If you are signed in, your first name is sent too. Do not share personal data.
             </Text>
             <View style={styles.suggestions}>
               {SUGGESTIONS.map((suggestion) => (
