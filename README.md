@@ -179,7 +179,7 @@ If the database is unreachable, the catalog falls back to the local mock. The bu
 
 ### Accounts setup
 
-1. In Supabase, open Authentication, Sign In / Providers, **Email**: turn **Confirm email** off and set the minimum password length to 8. Also turn on **Allow manual linking**.
+1. In Supabase, open Authentication, Sign In / Providers, **Email**: turn **Confirm email** and **Secure email change** off and set the minimum password length to 8. Also turn on **Allow manual linking**.
 2. Run `supabase/migrations/0003_accounts.sql` in the SQL Editor of the same project.
 
 ### Assistant setup

@@ -68,7 +68,7 @@ O projeto da Vercel aponta pro repositório e publica a cada push na `main`.
 
 ### Contas
 
-1. Authentication, Sign In / Providers, provedor **Email**: **desligar "Confirm email"** e definir a senha mínima em 8. Ligar também "Allow manual linking".
+1. Authentication, Sign In / Providers, provedor **Email**: **desligar "Confirm email"** e "Secure email change" e definir a senha mínima em 8. Ligar também "Allow manual linking".
 2. Rodar `supabase/migrations/0003_accounts.sql`: bucket público `avatars` (2 MB, cada conta grava só na própria pasta) e a função `delete_account()`.
 
 - Criar conta a partir de um convidado usa `updateUser` e mantém o id do usuário, então as builds continuam.
