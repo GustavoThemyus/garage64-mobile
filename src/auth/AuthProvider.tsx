@@ -17,7 +17,7 @@ import { AccountActions, createAccountActions } from "./accountActions";
 import { Account } from "./types";
 
 // "unavailable": o app está sem Supabase e não existe conta.
-export type AuthStatus = "unavailable" | "loading" | "guest" | "member";
+type AuthStatus = "unavailable" | "loading" | "guest" | "member";
 
 type AuthContextValue = {
   status: AuthStatus;

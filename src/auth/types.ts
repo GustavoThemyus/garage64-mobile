@@ -7,7 +7,7 @@ export type Account = {
   avatarUrl: string | null;
 };
 
-export type AccountChanges = {
+type AccountChanges = {
   email?: string;
   password?: string;
   data?: { name?: string; avatar_url?: string | null };
