@@ -403,7 +403,8 @@ async function checkAssistantServer() {
   const kept = parseRequest(body(many));
   check("server: keeps only recent turns, starting with the user", !!kept && kept.length <= MAX_TURNS && kept[0].role === "user" && kept.at(-1)?.role === "user");
 
-  check("server: prompt lists every car", carsMoch.every((car) => SYSTEM_PROMPT.includes(`${car.info.brand} ${car.info.model}`)));
+  check("server: prompt lists every car", carsMoch.every((car) => SYSTEM_PROMPT.includes(car.info.model)));
+  check("server: prompt never repeats the brand", carsMoch.every((car) => !SYSTEM_PROMPT.includes(`${car.info.brand} ${car.info.brand}`)));
   check("server: reads output_text", readReply({ output_text: " ok " }) === "ok");
   check("server: reads model_output steps only", readReply({ steps: [{ type: "thought", content: [{ type: "text", text: "no" }] }, { type: "model_output", content: [{ type: "text", text: "yes" }] }] }) === "yes");
   check("server: no text is null", readReply({ steps: [] }) === null && readReply(null) === null);

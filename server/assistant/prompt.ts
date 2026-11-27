@@ -2,8 +2,10 @@ import { carsMoch } from "../../src/data/carsMoch";
 import { Car } from "../../src/types/car";
 
 function describe({ info, specs, performance, rules }: Car): string {
+  // alguns modelos do catálogo já começam com a marca (Alpine)
+  const name = info.model.startsWith(info.brand) ? info.model : `${info.brand} ${info.model}`;
   return [
-    `${info.brand} ${info.model} (${info.year}, ${info.countryCode}, ${specs.type})`,
+    `${name} (${info.year}, ${info.countryCode}, ${specs.type})`,
     `engine ${specs.engine}, ${specs.engineLayout}, ${specs.displacement} L, ${specs.valves} valves, ${specs.aspiration}`,
     `${specs.traction}, ${specs.transmission}, ${specs.weight[0]} kg`,
     `${performance.hp} hp, ${performance.torque[0]} Nm at ${performance.torque[1]} rpm, ${performance.topSpeed[0]} km/h, 0-100 km/h in ${performance.acceleration} s, ${performance.consumption} km/L`,
