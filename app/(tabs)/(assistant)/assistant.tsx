@@ -12,8 +12,8 @@ import {
 
 import { Composer } from "@/src/components/chat/Composer";
 import { MessageBubble } from "@/src/components/chat/MessageBubble";
+import { assistantService } from "@/src/services";
 import {
-  assistantService,
   AssistantUnavailableError,
   ChatMessage,
 } from "@/src/services/assistant";
@@ -86,6 +86,9 @@ export default function AssistantScreen() {
             <Text style={[styles.introText, { color: theme.textSecondary }]}>
               Specs, history and what a change does to a build.
             </Text>
+            <Text style={[styles.introNote, { color: theme.textSecondary }]}>
+              Answers come from Google Gemini and may be reviewed by Google. Do not share personal data.
+            </Text>
             <View style={styles.suggestions}>
               {SUGGESTIONS.map((suggestion) => (
                 <Pressable
@@ -145,6 +148,10 @@ const styles = StyleSheet.create({
   },
   introText: {
     ...typography.body,
+    textAlign: "center",
+  },
+  introNote: {
+    ...typography.caption,
     textAlign: "center",
   },
   suggestions: {

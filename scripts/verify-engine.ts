@@ -17,6 +17,10 @@ import { createMemoryBuildsRepository } from "../src/storage/buildsRepository";
 import { buildToRow, rowToBuild } from "../src/supabase/buildRows";
 import { BuildRow } from "../src/supabase/buildRows";
 import { BuildsTable, createRemoteBuildsRepository } from "../src/supabase/remoteBuildsRepository";
+import { createAssistantHandler } from "../server/assistant/handler";
+import { readReply } from "../server/assistant/gemini";
+import { SYSTEM_PROMPT } from "../server/assistant/prompt";
+import { MAX_TEXT, MAX_TURNS, parseRequest } from "../server/assistant/request";
 import { parseBuilds } from "../src/storage/parseBuilds";
 import { Build, BuildDraft, PartField } from "../src/types/build";
 
@@ -309,6 +313,15 @@ async function checkAssistant() {
     check("assistant: an empty reply is rejected", await fails(() => service.sendMessage([], "x")));
     stub(async () => { throw new TypeError("Network request failed"); });
     check("assistant: a network failure becomes AssistantUnavailableError", await fails(() => service.sendMessage([], "x")));
+    let headers: Record<string, string> = {};
+    globalThis.fetch = (async (_url: any, init: any) => {
+      headers = init.headers;
+      return new Response("{}", { status: 429 });
+    }) as typeof fetch;
+    const limited = createHttpAssistantService("https://api.example.com", async () => "token-1");
+    const message = await limited.sendMessage([], "x").catch((error: Error) => error.message);
+    check("assistant: sends the session token", headers.Authorization === "Bearer token-1");
+    check("assistant: 429 explains the daily limit", message.includes("limit"));
     check("assistant: the offline service always refuses", await fails(() => offlineAssistantService.sendMessage([], "x")));
   } finally {
     globalThis.fetch = realFetch;
@@ -374,7 +387,65 @@ async function checkRemoteBuilds() {
   check("remoto: falha de rede rejeita a promessa", failed);
 }
 
+// servidor do assistente: validação, prompt, leitura da resposta e status HTTP, sem rede
+async function checkAssistantServer() {
+  const body = (messages: unknown) => JSON.stringify({ messages });
+  const user = (text: string) => ({ role: "user", text });
+  check("server: accepts a user message", parseRequest(body([user("hi")]))?.length === 1);
+  check("server: rejects invalid JSON", parseRequest("{") === null);
+  check("server: rejects an empty list", parseRequest(body([])) === null);
+  check("server: rejects an unknown role", parseRequest(body([{ role: "system", text: "x" }])) === null);
+  check("server: the last message must be from the user", parseRequest(body([user("a"), { role: "assistant", text: "b" }])) === null);
+  check("server: rejects a new message over the limit", parseRequest(body([user("a".repeat(MAX_TEXT + 1))])) === null);
+  const long = parseRequest(body([user("q"), { role: "assistant", text: "a".repeat(MAX_TEXT + 50) }, user("n")]));
+  check("server: cuts old long messages", long?.[1].text.length === MAX_TEXT);
+  const many = Array.from({ length: 31 }, (_, i) => (i % 2 ? { role: "assistant", text: "a" } : user("u")));
+  const kept = parseRequest(body(many));
+  check("server: keeps only recent turns, starting with the user", !!kept && kept.length <= MAX_TURNS && kept[0].role === "user" && kept.at(-1)?.role === "user");
+
+  check("server: prompt lists every car", carsMoch.every((car) => SYSTEM_PROMPT.includes(`${car.info.brand} ${car.info.model}`)));
+  check("server: reads output_text", readReply({ output_text: " ok " }) === "ok");
+  check("server: reads model_output steps only", readReply({ steps: [{ type: "thought", content: [{ type: "text", text: "no" }] }, { type: "model_output", content: [{ type: "text", text: "yes" }] }] }) === "yes");
+  check("server: no text is null", readReply({ steps: [] }) === null && readReply(null) === null);
+
+  const env = { GEMINI_API_KEY: "secret-key", EXPO_PUBLIC_SUPABASE_URL: "https://db.example", EXPO_PUBLIC_SUPABASE_ANON_KEY: "public" };
+  let geminiCalls = 0;
+  const run = async (options: { token?: string; payload?: string; quota?: Response; gemini?: Response; method?: string; origin?: string; env?: Record<string, string> }) => {
+    const handle = createAssistantHandler({
+      env: options.env ?? env,
+      log: () => {},
+      fetch: (async (url: any) => {
+        if (String(url).includes("consume_assistant_quota")) return options.quota ?? Response.json(true);
+        geminiCalls += 1;
+        return options.gemini ?? Response.json({ output_text: "answer" });
+      }) as typeof fetch,
+    });
+    const method = options.method ?? "POST";
+    const headers: Record<string, string> = {};
+    if (options.token !== "") headers.authorization = `Bearer ${options.token ?? "t"}`;
+    if (options.origin) headers.origin = options.origin;
+    return handle(new Request("https://x/api/assistant", { method, headers, body: method === "POST" ? options.payload ?? body([user("hi")]) : undefined }));
+  };
+
+  const ok = await run({});
+  check("server: 200 with the reply", ok.status === 200 && ((await ok.json()) as { reply: string }).reply === "answer");
+  geminiCalls = 0;
+  check("server: 401 without a token", (await run({ token: "" })).status === 401);
+  check("server: 401 when the database refuses the token", (await run({ quota: new Response("", { status: 401 }) })).status === 401);
+  check("server: 400 on an invalid body", (await run({ payload: "{}" })).status === 400);
+  check("server: 429 when the quota is over", (await run({ quota: Response.json(false) })).status === 429);
+  check("server: refused requests never reach Gemini", geminiCalls === 0);
+  const failed = await run({ gemini: new Response("secret-key leaked", { status: 500 }) });
+  check("server: 502 hides the upstream error", failed.status === 502 && !(await failed.text()).includes("secret"));
+  check("server: 503 without configuration", (await run({ env: {} })).status === 503);
+  check("server: 405 on GET", (await run({ method: "GET" })).status === 405);
+  const preflight = await run({ method: "OPTIONS", origin: "http://localhost:8081" });
+  check("server: preflight allows localhost", preflight.status === 204 && preflight.headers.get("access-control-allow-origin") === "http://localhost:8081");
+  check("server: other origins get no CORS header", (await run({ origin: "https://evil.example" })).headers.get("access-control-allow-origin") === null);
+}
+
 async function main() {
+  await checkAssistantServer();
   await checkRepositoryContract();
   await checkRemoteBuilds();
   await checkCatalog();

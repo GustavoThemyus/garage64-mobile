@@ -39,3 +39,11 @@ export function ensureUserId(): Promise<string> {
   });
   return pending;
 }
+
+// getSession renova o token vencido antes de devolver.
+export async function getAccessToken(): Promise<string> {
+  await ensureUserId();
+  const { data, error } = await getSupabase().auth.getSession();
+  if (!data.session) throw error ?? new Error("No session");
+  return data.session.access_token;
+}

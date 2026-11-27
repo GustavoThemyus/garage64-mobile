@@ -1,5 +1,3 @@
-import { env, hasApi } from "../config/env";
-
 export type ChatMessage = {
   id: string;
   role: "user" | "assistant";
@@ -29,18 +27,26 @@ export const offlineAssistantService: AssistantService = {
 const REQUEST_TIMEOUT_MS = 30_000;
 
 // Contrato da API (docs/deploy.md, etapa E): POST {EXPO_PUBLIC_API_URL}/api/assistant
+//   cabeçalho Authorization: Bearer <token da sessão do Supabase>
 //   corpo     { messages: [{ role: "user" | "assistant", text }] }, o histórico em ordem terminando na mensagem nova
-//   resposta  200 { reply: string }; qualquer outro status é erro
-export function createHttpAssistantService(baseUrl: string): AssistantService {
+//   resposta  200 { reply: string }; 429 é limite diário; qualquer outro status é erro
+export function createHttpAssistantService(
+  baseUrl: string,
+  getToken?: () => Promise<string>,
+): AssistantService {
   return {
     async sendMessage(history, text) {
       const controller = new AbortController();
       const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
 
       try {
+        const token = await getToken?.();
         const response = await fetch(`${baseUrl}/api/assistant`, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: {
+            "Content-Type": "application/json",
+            ...(token && { Authorization: `Bearer ${token}` }),
+          },
           body: JSON.stringify({
             messages: [
               ...history
@@ -52,6 +58,11 @@ export function createHttpAssistantService(baseUrl: string): AssistantService {
           signal: controller.signal,
         });
 
+        if (response.status === 429) {
+          throw new AssistantUnavailableError(
+            "The assistant reached today's question limit. Try again tomorrow.",
+          );
+        }
         if (!response.ok) {
           throw new AssistantUnavailableError(
             "The assistant could not answer right now. Try again in a moment.",
@@ -80,7 +91,3 @@ export function createHttpAssistantService(baseUrl: string): AssistantService {
     },
   };
 }
-
-export const assistantService: AssistantService = hasApi
-  ? createHttpAssistantService(env.apiUrl)
-  : offlineAssistantService;
