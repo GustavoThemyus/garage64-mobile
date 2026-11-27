@@ -44,7 +44,7 @@ Regras que não mudam: autor dos commits é o do `git config` do usuário e nunc
 | `npx tsc --noEmit`                                | Checagem de tipos                                               |
 | `npx expo-doctor`                                 | Confere configuração e versões do projeto (20 checagens)        |
 | `npm run seed:sql`                                | Regenera `supabase/seed.sql` a partir do mock                   |
-| `npm run verify:engine`                           | Verifica motor, filtros, storage, repositórios e serviço do Assistant contra os 14 carros do mock (450 checagens) |
+| `npm run verify:engine`                           | Verifica motor, filtros, storage, repositórios e serviço do Assistant contra os 14 carros do mock (458 checagens) |
 
 Precisa de **Node 22.13 ou mais novo** (`.nvmrc` e `engines` pedem 22.x).
 
@@ -95,7 +95,7 @@ O comportamento do app está especificado em `docs/spec.md`, em português. O pl
 
 **Filtros.** Um modelo neutro (`src/components/filters/types.ts`, montado por `filterModels.ts`) alimenta as duas formas de UI. `FilterControl` escolhe: no iOS, `NativeFilterMenu` (balão nativo ancorado no botão do header, um submenu por categoria); no Android e na web, `FilterToolbarButton` mais `FilterPanel` (popover no canto). Regra: **OU dentro de uma categoria, E entre categorias, categoria vazia não filtra** (`filterCars.ts`, `filterBuilds.ts`).
 
-**Assistant.** `src/services/assistant.ts` (puro) tem a interface, o serviço offline e o HTTP; `src/services/index.ts` escolhe o HTTP só com `EXPO_PUBLIC_API_URL` e Supabase, mandando o token da sessão. O servidor é a função `api/assistant.ts` com a lógica em `server/assistant/` (validação, prompt com o catálogo, Gemini, cota), testada por `verify:engine`. Segredos (`GEMINI_API_KEY`) nunca usam `EXPO_PUBLIC_`. A rewrite do `vercel.json` exclui `/api/`.
+**Assistant.** `src/services/assistant.ts` (puro) tem a interface, o serviço offline e o HTTP; `src/services/index.ts` escolhe o HTTP só com `EXPO_PUBLIC_API_URL` e Supabase, mandando o token da sessão. O servidor é a função `api/assistant.ts` com a lógica em `server/assistant/` (validação, prompt com o catálogo e a data, Gemini com modelo principal e reserva, cota), testada por `verify:engine`. Segredos (`GEMINI_API_KEY`) nunca usam `EXPO_PUBLIC_`. A rewrite do `vercel.json` exclui `/api/`.
 
 **Configuração.** `src/config/env.ts` lê as variáveis `EXPO_PUBLIC_*` (públicas, nunca segredo; veja `.env.example`).
 
@@ -113,9 +113,9 @@ O comportamento do app está especificado em `docs/spec.md`, em português. O pl
 - **Em produção:** web na Vercel (`garage64-mobile.vercel.app`, deploy a cada push na `main`), Supabase, Assistant e CI. APK e iOS nativo não foram feitos.
 - **Supabase no ar** (projeto `garage64`, login anônimo, RLS testado com dois usuários e builds do aparelho migradas). Sem as variáveis `EXPO_PUBLIC_SUPABASE_*` o app segue local. Configuração em `README.md` (Database setup). A web na Vercel e o Expo Go usam o mesmo banco, mas cada aparelho é um usuário anônimo diferente.
 - **Sem variáveis, tudo roda local:** catálogo é o mock, builds ficam no aparelho e o Assistant responde que está offline.
-- **Assistant no ar** (Gemini, camada gratuita; responde no idioma da última mensagem, interface em inglês). Testado em produção: respostas, recusa de assunto fora de carros, limite diário por usuário (429) e tabela de uso inacessível pela API. Chat conferido pelo autor.
+- **Assistant no ar** (Gemini, camada gratuita; escopo automotivo amplo, `gemini-3.6-flash` com reserva no flash-lite, sem busca na internet; responde no idioma da última mensagem, interface em inglês). Testado em produção: respostas, recusa de assunto fora de carros, limite diário por usuário (429) e tabela de uso inacessível pela API. Chat conferido pelo autor.
 - **Depende de backend e ainda não existe:** login com e-mail (builds entre aparelhos) e cálculo no servidor (fase 3).
-- **Verificações no último commit:** `tsc` limpo, `expo-doctor` 20/20, `verify:engine` 450/450 e os exports de iOS, Android e web passam.
+- **Verificações no último commit:** `tsc` limpo, `expo-doctor` 20/20, `verify:engine` 458/458 e os exports de iOS, Android e web passam.
 
 ---
 

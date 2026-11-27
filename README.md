@@ -34,7 +34,7 @@ The behavioral spec lives in [`docs/spec.md`](docs/spec.md) and is the source of
 
 **Settings.** System, Light or Dark theme, project and author info, and links. On iOS the theme selector is the native segmented control, which is Liquid Glass on iOS 26.
 
-**Assistant.** A chat about cars and builds, answered by Google Gemini through `POST /api/assistant`, a Vercel function in this repository. It replies in the language you write in, knows the app catalog, allows 30 questions per user per day, and answers that it is offline when the API is not configured.
+**Assistant.** A chat about anything automotive (cars, mechanics, history, motorsport, the market), answered by Google Gemini through `POST /api/assistant`, a Vercel function in this repository. It replies in the language you write in, knows the app catalog, allows 30 questions per user per day, and answers that it is offline when the API is not configured.
 
 **Theme.** Every color comes from one token set with a real light and dark palette. Components hold no hardcoded colors.
 
@@ -157,7 +157,7 @@ Without any configuration the app runs fully local: mock catalog, builds on the 
 | `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_ANON_KEY` | app and server | the catalog and the builds in Supabase. Both must be set, otherwise the app stays local |
 | `EXPO_PUBLIC_API_URL` | app | the assistant, through `POST /api/assistant`. Needs the Supabase variables too |
 | `GEMINI_API_KEY` | server only | the key the assistant function uses |
-| `GEMINI_MODEL` | server only, optional | defaults to `gemini-3.5-flash-lite` |
+| `GEMINI_MODEL` | server only, optional | replaces the main model, `gemini-3.6-flash` |
 
 Everything named `EXPO_PUBLIC_*` ends up in the app bundle and is public. Never put a secret key there. Restart the dev server after editing `.env`, and redeploy after editing variables in Vercel.
 
@@ -180,6 +180,8 @@ If the database is unreachable, the catalog falls back to the local mock. The bu
 3. In Vercel, add `GEMINI_API_KEY` (without the `EXPO_PUBLIC_` prefix) and `EXPO_PUBLIC_API_URL` (the site address, no trailing slash), then redeploy.
 4. For Expo Go, add `EXPO_PUBLIC_API_URL` to `.env`.
 
+Models: `gemini-3.6-flash` answers, and `gemini-3.5-flash-lite` takes over when it is busy, slow or out of free quota. Both use medium thinking.
+
 Limits: 30 questions per user and 500 in total per day, resetting at 00:00 UTC. Messages have up to 2000 characters. Gemini's free tier has its own limits, shown in AI Studio.
 
 ---
@@ -190,7 +192,7 @@ Limits: 30 questions per user and 500 in total per day, resetting at 00:00 UTC. 
 
 **Builds belong to one device.** Each browser or app is a different anonymous user. Clearing its data loses access to the builds, and a build saved on the web does not appear in Expo Go. Sharing between devices needs an email login, which is not built.
 
-**The Assistant can be wrong.** Answers come from a language model on a free tier, with daily limits. The conversation is not saved.
+**The Assistant can be wrong and has no live data.** Answers come from a language model on a free tier, with daily limits. Google Search is not available on that tier, so figures that change over time (fleet size, prices, laws) come from the model's training, may be outdated or differ between answers. The conversation is not saved.
 
 **Car images come from third party URLs.** They are not cached, can disappear, and are not covered by the license.
 

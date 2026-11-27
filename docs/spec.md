@@ -233,9 +233,11 @@ Sem nenhuma build salva, a tab mostra um estado vazio explicando como criar a pr
 
 **Estado:** em produção.
 
-Chatbot que tira dúvidas do usuário sobre carros, specs e configurações, usando a API gratuita do Gemini atrás de uma função no servidor.
+Chatbot que tira dúvidas do usuário sobre o mundo automotivo, usando a API gratuita do Gemini atrás de uma função no servidor.
 
-- Responde só sobre carros e builds, em texto puro e no idioma da última mensagem do usuário (a interface continua em inglês). Recebe o catálogo do app como contexto e diz quando não sabe.
+- Responde sobre todo o universo automotivo (veículos, specs, história, marcas, mecânica, manutenção, preparação, corridas, mercado, frota, leis de trânsito, cultura, jogos, filmes e miniaturas) e recusa o que não tem relação com veículos.
+- Texto puro, no idioma da última mensagem do usuário (a interface continua em inglês). Recebe o catálogo do app como contexto e diz quando não sabe.
+- Não consulta a internet. Em números que mudam com o tempo, informa o ano de referência, trata como aproximado e avisa que pode estar desatualizado.
 - Limite de 30 perguntas por usuário e 500 no total por dia. Mensagens de até 2000 caracteres.
 - A tela vazia avisa que as respostas vêm do Google Gemini, podem ser revisadas pelo Google e que não se deve enviar dados pessoais.
 - Sem `EXPO_PUBLIC_API_URL` e as variáveis do Supabase, responde que está offline.
