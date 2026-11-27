@@ -1,6 +1,6 @@
 import { BetterWhen } from "./compare";
 
-export type DeltaTone = "better" | "worse";
+type DeltaTone = "better" | "worse";
 
 export type Delta = {
   text: string;

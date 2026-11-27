@@ -1,7 +1,6 @@
 import { Build } from "../types/build";
 
-// Hoje é o AsyncStorage; na fase 2 vira o Supabase (list = select, save = upsert, remove = delete) sem mudar telas.
-// As operações são por item porque é assim que um banco opera.
+// Implementado pelo AsyncStorage e pelo Supabase (src/supabase). As operações são por item porque é assim que um banco opera.
 export interface BuildsRepository {
   list(): Promise<Build[]>;
   // insere ou atualiza, pelo id

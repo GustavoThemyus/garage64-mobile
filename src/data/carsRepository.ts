@@ -1,7 +1,7 @@
 import { Car } from "../types/car";
 import { carsMoch } from "./carsMoch";
 
-// Hoje é o mock local; na fase 2 o catálogo vem do banco com outra implementação desta interface.
+// Implementação local (mock). A do banco está em src/supabase/carsRepository.ts.
 export interface CarsRepository {
   // quando existe, o catálogo nasce pronto
   initialCars?: Car[];

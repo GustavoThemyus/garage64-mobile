@@ -14,7 +14,7 @@ export type PerformanceStat = {
 };
 
 // "1999" vira "1990s"
-export function decadeOf(year: number): string {
+function decadeOf(year: number): string {
   return `${Math.floor(year / 10) * 10}s`;
 }
 

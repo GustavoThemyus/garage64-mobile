@@ -21,7 +21,7 @@ export type BuildConfig = {
   nos: boolean;
 };
 
-export type BuildWarningCode =
+type BuildWarningCode =
   | "awd-not-supported"
   | "nos-not-supported"
   | "aspiration-not-allowed"

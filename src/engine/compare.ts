@@ -1,7 +1,7 @@
 import { Car } from "../types/car";
 import { dictionary } from "../data/dictionary";
 
-export type CompareMetricKey =
+type CompareMetricKey =
   | "hp"
   | "torque"
   | "topSpeed"
@@ -20,7 +20,7 @@ export type CompareMetric = {
   read: (car: Car) => number;
 };
 
-export const COMPARE_METRICS: CompareMetric[] = [
+const COMPARE_METRICS: CompareMetric[] = [
   {
     key: "hp",
     label: dictionary.performance.hp,
@@ -71,7 +71,7 @@ export const COMPARE_METRICS: CompareMetric[] = [
   },
 ];
 
-export type CompareSide = {
+type CompareSide = {
   value: number;
   // 0 a 1; 1 é o melhor dos dois (comprimento da barra verde)
   score: number;
@@ -96,7 +96,7 @@ function scoreOf(value: number, a: number, b: number, betterWhen: BetterWhen) {
   return value === 0 ? 1 : best / value;
 }
 
-export function compareMetric(
+function compareMetric(
   metric: CompareMetric,
   valueA: number,
   valueB: number,

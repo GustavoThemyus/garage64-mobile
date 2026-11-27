@@ -7,7 +7,7 @@ import { parseBuilds } from "./parseBuilds";
 // chave versionada, pra poder mudar o formato
 const STORAGE_KEY = "garage64:builds:v1";
 
-export function createLocalBuildsRepository(): BuildsRepository {
+function createLocalBuildsRepository(): BuildsRepository {
   // O AsyncStorage guarda a lista inteira: salvar é ler, mudar e gravar. A fila evita que duas operações rápidas se atropelem.
   let queue: Promise<unknown> = Promise.resolve();
   const enqueue = <T>(task: () => Promise<T>): Promise<T> => {

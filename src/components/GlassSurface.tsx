@@ -16,7 +16,7 @@ import {
 import { useTheme, useThemeController } from "@/src/theme/useTheme";
 
 // Vidro só no iOS 26+, e desligado com "Reduzir transparência".
-export function useGlassAvailable(): boolean {
+function useGlassAvailable(): boolean {
   const [reduceTransparency, setReduceTransparency] = useState(false);
 
   useEffect(() => {

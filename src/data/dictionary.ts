@@ -5,7 +5,6 @@ export const dictionary = {
     year: "Year",
     decade: "Decade",
     color: "Color",
-    countryCode: "Country",
     generation: "Generation",
   },
 

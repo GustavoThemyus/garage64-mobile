@@ -5,7 +5,7 @@ import { ControlCard } from "@/src/components/configurator/ControlCard";
 import { radius, spacing, typography } from "@/src/theme/tokens";
 import { useTheme } from "@/src/theme/useTheme";
 
-export type PickerOption = {
+type PickerOption = {
   id: string;
   label: string;
   isFactory?: boolean;

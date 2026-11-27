@@ -1,8 +1,8 @@
 // Descrição neutra de um filtro, sem UI: alimenta o balão do iOS e o painel do Android e da web.
 
-export type FilterOptionItem = { value: string; label: string };
+type FilterOptionItem = { value: string; label: string };
 
-export type MultiSection = {
+type MultiSection = {
   kind: "multi";
   id: string;
   title: string;
@@ -11,7 +11,7 @@ export type MultiSection = {
   onToggle: (value: string) => void;
 };
 
-export type SingleSection = {
+type SingleSection = {
   kind: "single";
   id: string;
   title: string;

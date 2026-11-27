@@ -21,7 +21,7 @@ export function getSupabase(): SupabaseClient {
 
 let pending: Promise<string> | null = null;
 
-// Entra como usuário anônimo na primeira vez e reaproveita a sessão salva depois (docs/deploy.md, etapa D).
+// Entra como usuário anônimo na primeira vez e reaproveita a sessão salva depois (docs/deploy.md, seção 4).
 export function ensureUserId(): Promise<string> {
   pending ??= (async () => {
     const supabase = getSupabase();

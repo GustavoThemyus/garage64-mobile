@@ -3,13 +3,13 @@ import { Turn } from "./request";
 
 const ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/interactions";
 const API_REVISION = "2026-05-20";
-export const DEFAULT_MODEL = "gemini-3.5-flash-lite";
+const DEFAULT_MODEL = "gemini-3.5-flash-lite";
 // o app desiste em 30 s
 const TIMEOUT_MS = 25_000;
 
 type Options = { apiKey: string; model?: string; fetch: typeof fetch };
 
-export function toInput(turns: Turn[]) {
+function toInput(turns: Turn[]) {
   return turns.map(({ role, text }) => ({
     type: role === "user" ? "user_input" : "model_output",
     content: [{ type: "text", text }],

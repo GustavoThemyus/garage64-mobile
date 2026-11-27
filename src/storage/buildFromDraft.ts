@@ -1,6 +1,6 @@
 import { Build, BuildDraft } from "../types/build";
 
-export function createBuildId(): string {
+function createBuildId(): string {
   return `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
 }
 
