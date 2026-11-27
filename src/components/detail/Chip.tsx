@@ -25,11 +25,14 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: spacing.xs + 2,
-    borderRadius: radius.pill,
+    // texto longo quebra a linha dentro da tela; com mais de uma linha o raio total viraria uma elipse
+    maxWidth: "100%",
+    borderRadius: radius.md,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.xs + 2,
   },
   text: {
     ...typography.label,
+    flexShrink: 1,
   },
 });
