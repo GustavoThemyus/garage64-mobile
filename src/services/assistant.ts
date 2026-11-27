@@ -19,14 +19,14 @@ export interface AssistantService {
 export const offlineAssistantService: AssistantService = {
   async sendMessage() {
     throw new AssistantUnavailableError(
-      "The assistant is offline for now. It needs the Garage64 backend, which is not live yet.",
+      "The assistant is offline: this copy of the app is not connected to the Garage64 API.",
     );
   },
 };
 
 const REQUEST_TIMEOUT_MS = 30_000;
 
-// Contrato da API (docs/deploy.md, etapa E): POST {EXPO_PUBLIC_API_URL}/api/assistant
+// Contrato da API (docs/deploy.md, seção 5): POST {EXPO_PUBLIC_API_URL}/api/assistant
 //   cabeçalho Authorization: Bearer <token da sessão do Supabase>
 //   corpo     { messages: [{ role: "user" | "assistant", text }] }, o histórico em ordem terminando na mensagem nova
 //   resposta  200 { reply: string }; 429 é limite diário; qualquer outro status é erro
