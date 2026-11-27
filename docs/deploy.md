@@ -166,7 +166,7 @@ Variáveis no app (todas públicas por desenho, a segurança vem do RLS): `EXPO_
 
 ## 6. Etapa E: Assistant (spec fase 4)
 
-**Estado:** código feito. Falta a chave do Gemini, o SQL da cota e as variáveis na Vercel.
+**Estado:** em produção desde 2026-11-27, com a chave, a migration `0002` e as variáveis aplicadas.
 
 A API é uma função da Vercel neste mesmo repositório (`api/assistant.ts`, com a lógica em `server/assistant/`), publicada junto com o site. Substitui o repositório Next.js separado que estava planejado. O cálculo no servidor (spec fase 3) continua não feito: `src/engine` roda no aparelho.
 

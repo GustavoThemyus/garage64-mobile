@@ -230,6 +230,8 @@ Sem nenhuma build salva, a tab mostra um estado vazio explicando como criar a pr
 
 ## 7. Tab: Assistant
 
+**Estado:** em produção.
+
 Chatbot que tira dúvidas do usuário sobre carros, specs e configurações, usando a API gratuita do Gemini atrás de uma função no servidor.
 
 - Responde só sobre carros e builds, em inglês e em texto puro. Recebe o catálogo do app como contexto e diz quando não sabe.
@@ -413,7 +415,7 @@ Definir o que o app **não** faz é o que impede o escopo de inchar.
 App inteiro rodando com mock local: Catalog, Car Detail, Build Configurator (controles + cálculo em tempo real + validação), Builds (listagem, nomeação, filtro), Settings (tema, about, links).
 É aqui que mora o aprendizado de React Native.
 
-**Estado:** o frontend da fase 1 está completo. O que sobra depende de backend: contas e armazenamento (fase 2), cálculo e chaves no servidor (fase 3) e a resposta do Assistant (fase 4).
+**Estado:** fases 1, 2 e 4 feitas (frontend, Supabase com usuário anônimo e Assistant em produção). Faltam o login com e-mail e o cálculo no servidor (fase 3). O plano de deploy está em `docs/deploy.md`.
 
 **Fase 2 — Persistência**
 Supabase: autenticação e armazenamento das builds. Migrar o catálogo do mock pro banco. O plano de deploy está em `docs/deploy.md`.

@@ -142,7 +142,7 @@ In the order I plan to do them. Each step is detailed in [`docs/deploy.md`](docs
 2. **Build the Android APK** with `eas build -p android --profile preview` and share the install link. Confirm the app identifier `com.gustavothemyus.garage64` first, because it cannot change after publishing.
 3. **Continuous integration** is in place (`.github/workflows/ci.yml`): type check, `verify:engine`, `expo-doctor` and the web export on every push to `main` and every pull request.
 4. **Supabase (spec phase 2): done.** The catalog and the builds live in the database with anonymous sign-in, see [Database setup](#database-setup). Sharing builds between devices needs an email login, which is the next piece.
-5. **Assistant (spec phase 4):** the code is done, see [Assistant setup](#assistant-setup). Moving the calculation to the server (phase 3) is not done.
+5. **Assistant (spec phase 4): done**, see [Assistant setup](#assistant-setup). Moving the calculation to the server (phase 3) is not done.
 6. **Native iOS build through TestFlight** (optional, needs a paid Apple developer account).
 
 Also pending and not tied to the backend: host the car images myself instead of loading third party URLs.
