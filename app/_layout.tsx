@@ -7,9 +7,10 @@ import {
 } from "expo-router/react-navigation";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
-import { useEffect, useMemo } from "react";
+import { ReactNode, useEffect, useMemo } from "react";
 import "react-native-reanimated";
 
+import { AuthProvider, useAuth } from "@/src/auth/AuthProvider";
 import { CarsProvider } from "@/src/data/CarsProvider";
 import { buildsRepository, carsRepository } from "@/src/data/repositories";
 import { BuildsProvider } from "@/src/storage/BuildsProvider";
@@ -38,12 +39,23 @@ SplashScreen.preventAutoHideAsync();
 export default function RootLayout() {
   return (
     <AppThemeProvider>
-      <CarsProvider repository={carsRepository}>
-        <BuildsProvider repository={buildsRepository}>
-          <RootLayoutContent />
-        </BuildsProvider>
-      </CarsProvider>
+      <AuthProvider>
+        <CarsProvider repository={carsRepository}>
+          <SessionBuildsProvider>
+            <RootLayoutContent />
+          </SessionBuildsProvider>
+        </CarsProvider>
+      </AuthProvider>
     </AppThemeProvider>
+  );
+}
+
+function SessionBuildsProvider({ children }: { children: ReactNode }) {
+  const { sessionKey } = useAuth();
+  return (
+    <BuildsProvider repository={buildsRepository} sessionKey={sessionKey}>
+      {children}
+    </BuildsProvider>
   );
 }
 
@@ -86,6 +98,7 @@ function RootLayoutNav() {
           })}
         />
         <Stack.Screen name="carDetails" options={{ title: "Details" }} />
+        <Stack.Screen name="account" options={{ title: "Account", presentation: "modal" }} />
       </Stack>
     </ThemeProvider>
   );
