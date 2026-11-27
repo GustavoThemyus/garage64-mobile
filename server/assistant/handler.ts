@@ -54,7 +54,7 @@ export function createAssistantHandler({ env, fetch, log = console.error }: Depe
       if (quota === "unauthorized") return reply(401, { error: "unauthorized" });
       if (quota === "exceeded") return reply(429, { error: "quota_exceeded" });
 
-      const answer = await askGemini(turns, { apiKey, model: env.GEMINI_MODEL, fetch });
+      const answer = await askGemini(turns, { apiKey, model: env.GEMINI_MODEL, fetch, log });
       return reply(200, { reply: answer });
     } catch (error) {
       log(error);

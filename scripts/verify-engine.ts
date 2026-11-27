@@ -18,8 +18,8 @@ import { buildToRow, rowToBuild } from "../src/supabase/buildRows";
 import { BuildRow } from "../src/supabase/buildRows";
 import { BuildsTable, createRemoteBuildsRepository } from "../src/supabase/remoteBuildsRepository";
 import { createAssistantHandler } from "../server/assistant/handler";
-import { readReply } from "../server/assistant/gemini";
-import { SYSTEM_PROMPT } from "../server/assistant/prompt";
+import { FALLBACK, PRIMARY, readReply } from "../server/assistant/gemini";
+import { buildSystemPrompt } from "../server/assistant/prompt";
 import { MAX_TEXT, MAX_TURNS, parseRequest } from "../server/assistant/request";
 import { parseBuilds } from "../src/storage/parseBuilds";
 import { Build, BuildDraft, PartField } from "../src/types/build";
@@ -389,6 +389,9 @@ async function checkRemoteBuilds() {
 
 // servidor do assistente: validação, prompt, leitura da resposta e status HTTP, sem rede
 async function checkAssistantServer() {
+  const SYSTEM_PROMPT = buildSystemPrompt(new Date("2026-11-27T12:00:00Z"));
+  check("server: prompt covers the whole automotive world", SYSTEM_PROMPT.includes("automotive world") && SYSTEM_PROMPT.includes("fleet statistics"));
+  check("server: prompt gives the date and asks to date changing numbers", SYSTEM_PROMPT.includes("Today is 2026-11-27") && SYSTEM_PROMPT.includes("may be outdated"));
   const body = (messages: unknown) => JSON.stringify({ messages });
   const user = (text: string) => ({ role: "user", text });
   check("server: accepts a user message", parseRequest(body([user("hi")]))?.length === 1);
@@ -439,6 +442,35 @@ async function checkAssistantServer() {
   check("server: refused requests never reach Gemini", geminiCalls === 0);
   const failed = await run({ gemini: new Response("secret-key leaked", { status: 500 }) });
   check("server: 502 hides the upstream error", failed.status === 502 && !(await failed.text()).includes("secret"));
+  const asked: { model: string; level: string }[] = [];
+  const withModels = (failing: string[], model?: string) =>
+    createAssistantHandler({
+      env: { ...env, GEMINI_MODEL: model },
+      log: () => {},
+      fetch: (async (url: any, init: any) => {
+        if (String(url).includes("consume_assistant_quota")) return Response.json(true);
+        const sent = JSON.parse(init.body);
+        asked.push({ model: sent.model, level: sent.generation_config.thinking_level });
+        return failing.includes(sent.model) ? new Response("busy", { status: 503 }) : Response.json({ output_text: sent.model });
+      }) as typeof fetch,
+    })(new Request("https://x/api/assistant", { method: "POST", headers: { authorization: "Bearer t" }, body: body([user("hi")]) }));
+  const models = () => asked.map((item) => item.model).join();
+
+  await withModels([]);
+  check("server: uses the primary model with medium thinking", models() === PRIMARY.model && asked[0].level === "medium");
+  asked.length = 0;
+  const rescued = await withModels([PRIMARY.model]);
+  check("server: falls back when the primary fails", rescued.status === 200 && models() === `${PRIMARY.model},${FALLBACK.model}`);
+  asked.length = 0;
+  check("server: 502 when both models fail", (await withModels([PRIMARY.model, FALLBACK.model])).status === 502 && asked.length === 2);
+  asked.length = 0;
+  await withModels([], "custom-model");
+  check("server: GEMINI_MODEL replaces the primary", models() === "custom-model");
+  asked.length = 0;
+  await withModels([FALLBACK.model], FALLBACK.model);
+  check("server: does not retry the same model", asked.length === 1);
+  check("server: both timeouts and the quota fit the app wait", PRIMARY.timeoutMs + FALLBACK.timeoutMs + 5_000 < 45_000);
+
   check("server: 503 without configuration", (await run({ env: {} })).status === 503);
   check("server: 405 on GET", (await run({ method: "GET" })).status === 405);
   const preflight = await run({ method: "OPTIONS", origin: "http://localhost:8081" });

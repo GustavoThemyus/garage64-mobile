@@ -84,7 +84,7 @@ export default function AssistantScreen() {
               Ask me about cars
             </Text>
             <Text style={[styles.introText, { color: theme.textSecondary }]}>
-              Specs, history and what a change does to a build.
+              Cars, mechanics, history, motorsport and your builds.
             </Text>
             <Text style={[styles.introNote, { color: theme.textSecondary }]}>
               Answers come from Google Gemini and may be reviewed by Google. Do not share personal data.

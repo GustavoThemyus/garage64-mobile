@@ -1,13 +1,21 @@
-import { SYSTEM_PROMPT } from "./prompt";
+import { buildSystemPrompt } from "./prompt";
 import { Turn } from "./request";
 
 const ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/interactions";
 const API_REVISION = "2026-05-20";
-const DEFAULT_MODEL = "gemini-3.5-flash-lite";
-// o app desiste em 30 s
-const TIMEOUT_MS = 25_000;
+// A soma dos dois tempos mais a cota (5 s) precisa caber nos 45 s que o app espera.
+export const PRIMARY = { model: "gemini-3.6-flash", timeoutMs: 18_000 };
+// reserva pra quando o principal estiver sem vaga, lento ou com o limite gratuito esgotado
+export const FALLBACK = { model: "gemini-3.5-flash-lite", timeoutMs: 12_000 };
+// o padrão do flash-lite é "minimal"; "medium" erra menos em contas e comparações
+const THINKING_LEVEL = "medium";
 
-type Options = { apiKey: string; model?: string; fetch: typeof fetch };
+type Options = {
+  apiKey: string;
+  model?: string;
+  fetch: typeof fetch;
+  log?: (error: unknown) => void;
+};
 
 function toInput(turns: Turn[]) {
   return turns.map(({ role, text }) => ({
@@ -35,7 +43,11 @@ export function readReply(data: unknown): string | null {
   return text || null;
 }
 
-export async function askGemini(turns: Turn[], options: Options): Promise<string> {
+async function askModel(
+  turns: Turn[],
+  { model, timeoutMs }: { model: string; timeoutMs: number },
+  options: Options,
+): Promise<string> {
   const response = await options.fetch(ENDPOINT, {
     method: "POST",
     headers: {
@@ -44,19 +56,31 @@ export async function askGemini(turns: Turn[], options: Options): Promise<string
       "Api-Revision": API_REVISION,
     },
     body: JSON.stringify({
-      model: options.model || DEFAULT_MODEL,
-      system_instruction: SYSTEM_PROMPT,
+      model,
+      system_instruction: buildSystemPrompt(new Date()),
       input: toInput(turns),
+      generation_config: { thinking_level: THINKING_LEVEL },
       // o histórico vem do app a cada pergunta; nada fica guardado no Google como conversa
       store: false,
     }),
-    signal: AbortSignal.timeout(TIMEOUT_MS),
+    signal: AbortSignal.timeout(timeoutMs),
   });
 
   if (!response.ok) {
-    throw new Error(`Gemini ${response.status}: ${(await response.text()).slice(0, 500)}`);
+    throw new Error(`${model} ${response.status}: ${(await response.text()).slice(0, 500)}`);
   }
   const reply = readReply(await response.json());
-  if (!reply) throw new Error("Gemini answered without text");
+  if (!reply) throw new Error(`${model} answered without text`);
   return reply;
+}
+
+export async function askGemini(turns: Turn[], options: Options): Promise<string> {
+  const primary = { ...PRIMARY, model: options.model || PRIMARY.model };
+  try {
+    return await askModel(turns, primary, options);
+  } catch (error) {
+    if (primary.model === FALLBACK.model) throw error;
+    options.log?.(error);
+    return askModel(turns, FALLBACK, options);
+  }
 }

@@ -24,7 +24,7 @@ export const offlineAssistantService: AssistantService = {
   },
 };
 
-const REQUEST_TIMEOUT_MS = 30_000;
+const REQUEST_TIMEOUT_MS = 45_000;
 
 // Contrato da API (docs/deploy.md, seção 5): POST {EXPO_PUBLIC_API_URL}/api/assistant
 //   cabeçalho Authorization: Bearer <token da sessão do Supabase>
