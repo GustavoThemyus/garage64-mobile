@@ -18,6 +18,11 @@ export const LINKS: ExternalLink[] = [
     url: "https://github.com/GustavoThemyus",
   },
   {
+    id: "linkedin",
+    label: "LinkedIn",
+    url: "https://www.linkedin.com/in/gustavothemyus/",
+  },
+  {
     id: "github-repo",
     label: "Garage64 source code",
     url: "https://github.com/GustavoThemyus/garage64-mobile",
