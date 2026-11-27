@@ -23,9 +23,10 @@ O usuário navega por um catálogo, abre a ficha completa de um carro, monta bui
 | ---------- | --------------------------- |
 | App        | React Native + Expo         |
 | Linguagem  | TypeScript                  |
-| Backend    | Next.js (API Routes)        |
+| Backend    | Função serverless na Vercel |
 | Banco      | Supabase                    |
-| Dados (v1) | Arquivo mock local em `.ts` |
+| IA         | Google Gemini               |
+| Catálogo   | Supabase, com o mock local em `.ts` como origem e reserva |
 
 ---
 
@@ -35,7 +36,7 @@ O usuário navega por um catálogo, abre a ficha completa de um carro, monta bui
 
 1. **Catalog**
 2. **Builds**
-3. **Assistant** _(interface pronta, resposta depende do backend)_
+3. **Assistant**
 4. **Settings**
 
 No iOS e no Android a barra de tabs é a **nativa do sistema** (no iOS 26+, a barra flutuante de vidro). Cada tab tem o próprio Stack, que dá o header com título grande. A web usa uma barra de tabs clássica, ver seção 9.
@@ -164,7 +165,7 @@ Abrir uma build salva pela tab Builds reabre o configurador em modo edição ("S
 
 ### 5.5 Modelo de cálculo (v1, local)
 
-Não são dados reais de performance (seção 12): é um modelo simples e previsível, implementado em `src/engine/calculate.ts`. Roda no aparelho na v1 e é uma função pura, então na fase 3 pode virar uma chamada de API com a mesma assinatura.
+Não são dados reais de performance (seção 12): é um modelo simples e previsível, implementado em `src/engine/calculate.ts`. Roda no aparelho e é uma função pura, então na fase 3 pode virar uma chamada de API com a mesma assinatura.
 
 Toda fórmula é uma **razão em relação à configuração de fábrica**. Por isso a configuração de fábrica reproduz `car.performance` exatamente, e isso é verificado nos 14 carros (`npm run verify:engine`).
 
@@ -240,7 +241,7 @@ Chatbot que tira dúvidas do usuário sobre carros, specs e configurações, usa
 - Sem `EXPO_PUBLIC_API_URL` e as variáveis do Supabase, responde que está offline.
 - As mensagens ficam só em memória.
 
-O contrato da API está em `docs/deploy.md`, etapa E.
+O contrato da API está em `docs/deploy.md`, seção 5.
 
 ---
 
@@ -358,7 +359,7 @@ Build {
 }
 ```
 
-Builds ficam no AsyncStorage, anônimas e locais, sob a chave versionada `garage64:builds:v1`. A leitura é defensiva: JSON corrompido vira lista vazia e itens inválidos são descartados, sem derrubar o app.
+Builds são anônimas. Com o Supabase configurado, ficam na tabela `builds` e pertencem ao usuário anônimo daquele aparelho; as que já estavam no aparelho sobem uma vez. Sem o Supabase, ficam no AsyncStorage sob a chave versionada `garage64:builds:v1`. A leitura é defensiva nos dois casos: JSON corrompido vira lista vazia e itens inválidos são descartados, sem derrubar o app. Sem conexão com o banco, a lista aparece vazia.
 
 **Princípio 1:** a Build guarda a **referência** ao carro, não uma cópia dos dados dele.
 
@@ -376,7 +377,7 @@ Itens que precisam de decisão antes ou durante a construção.
 
 3. **Autenticação.** "Builds do usuário" implica usuário. Tem login? Se sim, Supabase Auth. Se não, as builds são anônimas e locais. Resposta: anônimas e locais na v1.
 
-4. **Next.js + Supabase — sobreposição.** O Supabase já expõe API própria e o app pode consumir direto pelo SDK. Se existe backend Next.js, ele precisa de responsabilidade própria: lógica de cálculo no servidor, chaves de API protegidas, integração com o Assistant. Sem isso, é uma camada a mais sem função. Resposta: é isso mesmo.
+4. **Next.js + Supabase — sobreposição.** O Supabase já expõe API própria e o app pode consumir direto pelo SDK. Se existe backend Next.js, ele precisa de responsabilidade própria: lógica de cálculo no servidor, chaves de API protegidas, integração com o Assistant. Sem isso, é uma camada a mais sem função. Resposta: é isso mesmo. **Resolvido na fase 4:** no lugar de um projeto Next.js, uma função da Vercel no próprio repositório guarda a chave e fala com o Gemini.
 
 5. **Critérios de filtro na tab Builds.** Por carro base? Por marca? Por faixa de HP? Por compatibilidade? Resposta: todos os critérios são opcionais e podem ser combinados.
 
@@ -411,17 +412,15 @@ Definir o que o app **não** faz é o que impede o escopo de inchar.
 
 ## 13. Fases
 
-**Fase 1 — v1 completa, sem backend**
-App inteiro rodando com mock local: Catalog, Car Detail, Build Configurator (controles + cálculo em tempo real + validação), Builds (listagem, nomeação, filtro), Settings (tema, about, links).
-É aqui que mora o aprendizado de React Native.
+**Fase 1 — v1 completa, sem backend. Feita.**
+Catalog, Car Detail, Compare, Build Configurator (controles, cálculo em tempo real e validação), Builds (listagem, nomeação, filtro) e Settings (tema, about, links). É aqui que mora o aprendizado de React Native.
 
-**Estado:** fases 1, 2 e 4 feitas (frontend, Supabase com usuário anônimo e Assistant em produção). Faltam o login com e-mail e o cálculo no servidor (fase 3). O plano de deploy está em `docs/deploy.md`.
+**Fase 2 — Persistência. Feita, menos o login.**
+Supabase com usuário anônimo, catálogo e builds no banco. Falta o login com e-mail.
 
-**Fase 2 — Persistência**
-Supabase: autenticação e armazenamento das builds. Migrar o catálogo do mock pro banco. O plano de deploy está em `docs/deploy.md`.
+**Fase 3 — Cálculo no servidor. Não feita.**
+A decisão do ponto 4 da seção 11 justificou um backend, que hoje existe só pro Assistant.
 
-**Fase 3 — Backend Next.js**
-Somente se a decisão do ponto 4 da seção 11 justificar a existência dele. Resposta: justificada.
+**Fase 4 — Assistant. Feita.**
 
-**Fase 4 — Assistant**
-Chatbot. Último.
+O plano de deploy está em `docs/deploy.md`.

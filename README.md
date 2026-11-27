@@ -4,8 +4,7 @@ A car catalog and build configurator for enthusiasts: JDM, muscle, classics, tra
 
 Built with React Native and Expo, in TypeScript.
 
-> **Status: the v1 frontend is complete. The backend is planned and not started.**
-> Everything runs on the device with a local mock catalog. Supabase and the assistant are optional pieces turned on by environment variables; email accounts and server side calculation are not built. The web, Android and environment configuration for deployment is already in the repository, and the data layer is ready to be pointed at a backend. See [Next steps](#next-steps) and [`docs/deploy.md`](docs/deploy.md).
+> **Status: live.** The web version runs at [garage64-mobile.vercel.app](https://garage64-mobile.vercel.app), with the catalog and the saved builds in Supabase and a chat assistant answered by Google Gemini. For the full iOS look, run it in Expo Go. Email accounts, server side calculation and a published native app are not built. See [Next steps](#next-steps).
 
 ---
 
@@ -31,7 +30,7 @@ The behavioral spec lives in [`docs/spec.md`](docs/spec.md) and is the source of
 
 **Build Configurator.** Sliders for displacement and valves, native switches for all-wheel drive and nitrous, and single choice lists for aspiration, transmission, wheels, brakes and steering. Every control starts at the factory value. Power, torque, top speed, acceleration and consumption recalculate on every change, with the difference against factory. If the car's own rules reject a choice, the build shows a warning with the reason and can still be saved.
 
-**Builds.** Saved builds in one-per-row cards, stored on the device. Tap to edit, rename, delete, and filter by base car, brand, power range and compatibility.
+**Builds.** Saved builds in one-per-row cards, stored in Supabase under an anonymous user, or only on the device when Supabase is not configured. Tap to edit, rename, delete, and filter by base car, brand, power range and compatibility.
 
 **Settings.** System, Light or Dark theme, project and author info, and links. On iOS the theme selector is the native segmented control, which is Liquid Glass on iOS 26.
 
@@ -54,9 +53,11 @@ Cards are not glass. They use the Garage64 surface: a subtle gradient fill with 
 | App | React Native `0.88`, React `19.3`, Expo SDK `58` |
 | Language | TypeScript `6`, `strict` |
 | Routing | `expo-router` `58`, file based, typed routes, native tabs |
-| Data | Local mock, 14 cars, read only |
-| Storage | AsyncStorage (builds, theme preference) |
+| Data | Supabase (Postgres, anonymous auth, Row Level Security), with a local mock of 14 cars as fallback |
+| Storage | Supabase for builds; AsyncStorage for the theme preference, the auth session and the local mode |
+| Assistant | A Vercel function that calls the Gemini API |
 | Styling | `StyleSheet`, a central theme module, Reanimated for motion |
+| Delivery | Web on Vercel, CI on GitHub Actions |
 
 ### Project structure
 
@@ -68,17 +69,18 @@ app/                       routes (expo-router)
   configurator.tsx         build configurator
 src/
   components/              shared UI, plus detail/, configurator/, chat/ and filters/
-  data/                    car mock, catalog repository and provider, parts catalog, formatters
+  data/                    car mock, catalog repository and provider, repository selection, parts catalog, formatters
   config/                  environment variables
   engine/                  calculation, compatibility rules, comparison, filters
   storage/                 builds repository, provider and parsing
   supabase/                client, anonymous sign-in and the database repositories
-  services/                assistant client (offline until an API URL is set)
+  services/                assistant client (offline unless the API and Supabase are configured)
   theme/                   color tokens, spacing, typography, theme provider
   types/                   Car and Build models
-scripts/verify-engine.ts   checks for the engine, filters, storage and services
-supabase/                  SQL schema and the generated catalog seed
+  navigation/ utils/       shared header options and small helpers
 api/ server/               the assistant function (Vercel) and its logic
+supabase/                  SQL migrations and the generated catalog seed
+scripts/                   the checks (verify-engine) and the seed generator
 public/                    web manifest and icons, copied into the web build
 docs/                      spec (Portuguese) and deployment plan
 app.json eas.json          Expo and EAS Build configuration (Android APK profile)
@@ -102,7 +104,7 @@ The app opens in two ways, and they are not the same experience.
 | Header | opaque header, no large title | native header with large title that collapses on scroll, glass buttons |
 | Filters | panel in the corner | native iOS menu anchored to the button |
 | Theme switch | app drawn | native segmented control |
-| Saved builds | stored in the browser | stored in the app, separate from the browser |
+| Saved builds | tied to the browser | tied to the app, separate from the browser |
 
 A browser cannot draw the native iOS 26 tab bar, the glass buttons or the native menus, so the web version will always look different. **For the complete experience, run it in Expo Go.** The web version is for sharing a link with someone who has nothing installed.
 
@@ -127,60 +129,58 @@ Checks:
 ```bash
 npx tsc --noEmit        # types
 npx expo-doctor         # project configuration
-npm run verify:engine   # engine, filters, storage, repositories and assistant service
+npm run verify:engine   # engine, filters, storage, repositories and the assistant, client and server
 ```
 
-There is no test runner and no linter. `verify:engine` covers the calculation, the filters, the storage parsing, the repository contract and the assistant service against the 14 mock cars. The screens themselves are checked by hand.
+There is no test runner and no linter. `verify:engine` covers the calculation, the filters, the storage parsing, both builds repositories (the remote one with a fake table) and the assistant (request validation, prompt, quota and HTTP statuses with a fake network). The screens themselves are checked by hand. GitHub Actions (`.github/workflows/ci.yml`) runs these checks and the web export on every push to `main` and every pull request.
 
 ---
 
 ## Next steps
 
-In the order I plan to do them. Each step is detailed in [`docs/deploy.md`](docs/deploy.md).
+In the order I plan to do them. Deployment details are in [`docs/deploy.md`](docs/deploy.md).
 
-1. **Put the web build online.** Create the Vercel project from this repository and leave every setting at its default except Framework Preset, which is `Other`. The build command, the output folder, the single page rewrite, the PWA files and the Node version are already set up in the repository, so this only needs the account.
-2. **Build the Android APK** with `eas build -p android --profile preview` and share the install link. Confirm the app identifier `com.gustavothemyus.garage64` first, because it cannot change after publishing.
-3. **Continuous integration** is in place (`.github/workflows/ci.yml`): type check, `verify:engine`, `expo-doctor` and the web export on every push to `main` and every pull request.
-4. **Supabase (spec phase 2): done.** The catalog and the builds live in the database with anonymous sign-in, see [Database setup](#database-setup). Sharing builds between devices needs an email login, which is the next piece.
-5. **Assistant (spec phase 4): done**, see [Assistant setup](#assistant-setup). Moving the calculation to the server (phase 3) is not done.
-6. **Native iOS build through TestFlight** (optional, needs a paid Apple developer account).
-
-Also pending and not tied to the backend: host the car images myself instead of loading third party URLs.
+1. **Email login**, so the builds follow the person across devices.
+2. **Host the car images myself** instead of loading third party URLs.
+3. **Android APK** with `eas build -p android --profile preview`. Confirm the app identifier `com.gustavothemyus.garage64` first, because it cannot change after publishing.
+4. **Server side calculation** (spec phase 3).
+5. **Native iOS build through TestFlight** (optional, needs a paid Apple developer account).
 
 ---
 
 ## Configuration
 
-Without any configuration the app runs fully local. To turn on the backend pieces, copy `.env.example` to `.env`:
+Without any configuration the app runs fully local: mock catalog, builds on the device, assistant offline. To turn on the backend pieces, copy `.env.example` to `.env` and set the same variables in the Vercel project.
 
-| Variable | Turns on |
-| --- | --- |
-| `EXPO_PUBLIC_API_URL` | the Assistant, through `POST /api/assistant`. Needs the Supabase variables too |
-| `GEMINI_API_KEY`, `GEMINI_MODEL` (optional) | server only: the key the assistant function uses |
-| `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_ANON_KEY` | the catalog and the builds in Supabase. Both must be set, otherwise the app stays local |
+| Variable | Used by | Effect |
+| --- | --- | --- |
+| `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_ANON_KEY` | app and server | the catalog and the builds in Supabase. Both must be set, otherwise the app stays local |
+| `EXPO_PUBLIC_API_URL` | app | the assistant, through `POST /api/assistant`. Needs the Supabase variables too |
+| `GEMINI_API_KEY` | server only | the key the assistant function uses |
+| `GEMINI_MODEL` | server only, optional | defaults to `gemini-3.5-flash-lite` |
 
-Everything named `EXPO_PUBLIC_*` ends up in the app bundle and is public. Never put a secret key there.
+Everything named `EXPO_PUBLIC_*` ends up in the app bundle and is public. Never put a secret key there. Restart the dev server after editing `.env`, and redeploy after editing variables in Vercel.
 
-The catalog and the builds are read through two small interfaces, `CarsRepository` and `BuildsRepository`. `src/data/repositories.ts` picks the implementation: the local mock and device storage by default, Supabase when both `EXPO_PUBLIC_SUPABASE_*` variables are set. No screen knows which one is in use. The steps are in [`docs/deploy.md`](docs/deploy.md).
-
-### Assistant setup
-
-1. Create a key at aistudio.google.com (Get API key). The free tier is used; Google may use and review what is sent to it, and its terms require users of the API to be 18 or older.
-2. Run `supabase/migrations/0002_assistant_quota.sql` in the Supabase SQL Editor.
-3. In Vercel, add `GEMINI_API_KEY` and `EXPO_PUBLIC_API_URL` (the site address, no trailing slash), then redeploy.
-4. For Expo Go, add `EXPO_PUBLIC_API_URL` to `.env`.
-
-The key stays on the server. Never give it the `EXPO_PUBLIC_` prefix.
+The catalog and the builds are read through two small interfaces, `CarsRepository` and `BuildsRepository`. `src/data/repositories.ts` picks the implementation. No screen knows which one is in use.
 
 ### Database setup
 
 1. Create a free project at supabase.com.
 2. In the project, open Authentication, then Sign In / Providers, and turn on **Anonymous sign-ins**.
 3. Open the SQL Editor and run `supabase/migrations/0001_init.sql`, then `supabase/seed.sql` (it holds the 14 cars; regenerate it with `npm run seed:sql` after editing the mock).
-4. Copy the project URL and the anon key (Project Settings, API) into `.env`, and into the Vercel project's Environment Variables for the web build. The anon key is public by design: Row Level Security keeps each user's builds private. Never use the `service_role` key in the app.
-5. Restart with `npm start`. The first run signs in anonymously and uploads the builds that were already saved on the device, once.
+4. Copy the project URL and the publishable key (Project Settings, API Keys) into the two Supabase variables. The key is public by design: Row Level Security keeps each user's builds private. Never use the secret or `service_role` key.
+5. The first run signs in anonymously and uploads the builds that were already saved on the device, once.
 
 If the database is unreachable, the catalog falls back to the local mock. The builds list does not: it shows empty until the connection is back.
+
+### Assistant setup
+
+1. Create a key at aistudio.google.com (Get API key). The free tier is used; Google may use and review what is sent to it, and its terms require users of the API to be 18 or older.
+2. Run `supabase/migrations/0002_assistant_quota.sql` in the Supabase SQL Editor.
+3. In Vercel, add `GEMINI_API_KEY` (without the `EXPO_PUBLIC_` prefix) and `EXPO_PUBLIC_API_URL` (the site address, no trailing slash), then redeploy.
+4. For Expo Go, add `EXPO_PUBLIC_API_URL` to `.env`.
+
+Limits: 30 questions per user and 500 in total per day, resetting at 00:00 UTC. Messages have up to 2000 characters. Gemini's free tier has its own limits, shown in AI Studio.
 
 ---
 
@@ -188,17 +188,15 @@ If the database is unreachable, the catalog falls back to the local mock. The bu
 
 **The calculation is simulated.** It is a plain model, not measurements. It is easy to tune, but the numbers are not real.
 
-**Builds live on one device.** Without Supabase they are stored in AsyncStorage, so clearing the app or browser data deletes them. With Supabase they belong to an anonymous user tied to that device, so clearing the data still loses access to them and they do not appear on another device. Sharing between devices needs an email login, which is not built.
+**Builds belong to one device.** Each browser or app is a different anonymous user. Clearing its data loses access to the builds, and a build saved on the web does not appear in Expo Go. Sharing between devices needs an email login, which is not built.
 
-**The Assistant can be wrong.** Answers come from a language model on a free tier, with daily limits.
+**The Assistant can be wrong.** Answers come from a language model on a free tier, with daily limits. The conversation is not saved.
 
 **Car images come from third party URLs.** They are not cached, can disappear, and are not covered by the license.
 
 **One data contradiction.** Every car has `canChangeTraction` set to false, but the Supra allows all-wheel drive. Turning it on shows the stricter warning. It is listed in the spec so the data can be fixed.
 
-**The web build has no Liquid Glass and no native iOS controls.** It uses classic tabs, an opaque header and solid surfaces. This is a limit of browsers, not a bug. Use Expo Go for the full iOS look (see [Web or Expo Go](#web-or-expo-go)).
-
-**Web and Expo Go do not share builds.** Each one keeps its own storage, so a build saved in one does not appear in the other until there is a cloud backend.
+**The web build has no Liquid Glass and no native iOS controls.** It uses classic tabs, an opaque header and solid surfaces. This is a limit of browsers, not a bug (see [Web or Expo Go](#web-or-expo-go)).
 
 **The iOS filter menu closes its submenu after each choice.** To let you pick several brands without the menu closing, it stays open after a tap, but iOS rebuilds it each time, so the open submenu collapses back to the main menu. This is a documented limit of the Expo menu API.
 

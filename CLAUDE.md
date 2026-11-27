@@ -63,7 +63,7 @@ O comportamento do app está especificado em `docs/spec.md`, em português. O pl
 
 **Roteamento.** `expo-router` 58, baseado em arquivo, com rotas tipadas.
 
-- `app/_layout.tsx` é a raiz. Monta os providers nesta ordem: `AppThemeProvider`, `CarsProvider`, `BuildsProvider`. Registra no `Stack` as telas `(tabs)` e `carDetails`. `unstable_settings.anchor` mantém `(tabs)` como base da pilha.
+- `app/_layout.tsx` é a raiz. Monta os providers nesta ordem: `AppThemeProvider`, `CarsProvider`, `BuildsProvider`, com os repositórios de `src/data/repositories.ts`. Declara opções das telas `(tabs)` e `carDetails`. `unstable_settings.anchor` mantém `(tabs)` como base da pilha.
 - `app/(tabs)/_layout.tsx` usa `NativeTabs`: no iOS 26+ é a barra flutuante de vidro do sistema (forma e cápsula não são configuráveis). `_layout.web.tsx` é a barra clássica da web, porque o `NativeTabs` cai num fallback simples ali.
 - Cada tab é um grupo com **o próprio `Stack`**, que é quem dá o header: `(catalog)`, `(builds)`, `(assistant)`, `(settings)`. As opções comuns (título grande, cores) vêm de `src/navigation/useTabStackOptions.ts`.
 - Pra o título grande colapsar ao rolar, e pro sistema desenhar o desfoque sob o header, **a lista da tela precisa ser o primeiro filho da tela** (um Fragment, não uma `View` embrulhando). Foi a causa do título sobreposto no Catalog.
@@ -110,11 +110,11 @@ O comportamento do app está especificado em `docs/spec.md`, em português. O pl
 - **Frontend da v1 completo**, com as 4 tabs da spec: Catalog (grade, filtros), Car Detail (7 blocos), Compare, Build Configurator (controles, resultado em tempo real, avisos de compatibilidade), Builds (editar, renomear, excluir, filtrar), Settings (tema, sobre, links) e Assistant (tela de chat completa).
 - **Visual aprovado no iPhone** (Expo Go, SDK 58): tabs nativas, balão de filtro, cards com aro em degradê e seletor nativo de tema.
 - **Web:** o header é opaco e a tab bar tem altura e folga de baixo explícitas (`_layout.web.tsx`). A web nunca terá tab nativa, título grande nem menu nativo do iOS (limite do navegador); o README explica e indica o Expo Go como experiência completa.
+- **Em produção:** web na Vercel (`garage64-mobile.vercel.app`, deploy a cada push na `main`), Supabase, Assistant e CI. APK e iOS nativo não foram feitos.
 - **Supabase no ar** (projeto `garage64`, login anônimo, RLS testado com dois usuários e builds do aparelho migradas). Sem as variáveis `EXPO_PUBLIC_SUPABASE_*` o app segue local. Configuração em `README.md` (Database setup). A web na Vercel e o Expo Go usam o mesmo banco, mas cada aparelho é um usuário anônimo diferente.
 - **Sem variáveis, tudo roda local:** catálogo é o mock, builds ficam no aparelho e o Assistant responde que está offline.
 - **Assistant no ar** (Gemini, camada gratuita; responde no idioma da última mensagem, interface em inglês). Testado em produção: respostas, recusa de assunto fora de carros, limite diário por usuário (429) e tabela de uso inacessível pela API. Falta conferir o chat num aparelho.
 - **Depende de backend e ainda não existe:** login com e-mail (builds entre aparelhos) e cálculo no servidor (fase 3).
-- **Deploy:** a configuração está pronta (web na Vercel, APK pelo EAS). Falta criar as contas e fazer o primeiro deploy. Passos em `README.md` (Next steps) e `docs/deploy.md`.
 - **Verificações no último commit:** `tsc` limpo, `expo-doctor` 20/20, `verify:engine` 450/450 e os exports de iOS, Android e web passam.
 
 ---
