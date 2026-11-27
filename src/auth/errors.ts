@@ -12,8 +12,9 @@ const MESSAGES: Record<string, string> = {
   email_exists: "This e-mail is already registered. Sign in instead.",
   weak_password: "This password is too weak. Choose a longer one.",
   same_password: "The new password must be different from the current one.",
+  email_address_invalid: "This e-mail address was not accepted.",
   email_address_not_authorized:
-    "E-mail confirmation is turned on for this project, so accounts cannot be created yet.",
+    "This project cannot send e-mail yet, so this change could not be completed.",
   over_request_rate_limit: "Too many attempts. Wait a few minutes and try again.",
 };
 
