@@ -16,7 +16,7 @@ export interface MigrationFlag {
 type RemoteOptions = {
   table: BuildsTable;
   getUserId: () => Promise<string>;
-  // Builds que já estavam no aparelho antes do banco. Sobem uma única vez.
+  // Builds que já estavam no aparelho antes do banco. São movidas pro banco uma única vez.
   legacy?: BuildsRepository;
   flag?: MigrationFlag;
 };
@@ -34,16 +34,21 @@ export function createRemoteBuildsRepository({
         .map(rowToBuild)
         .filter((build) => build !== null);
 
-      if (!legacy || !flag || (await flag.isDone())) return newestFirst(remote);
+      if (!legacy || !flag) return newestFirst(remote);
+      const local = await legacy.list();
+      if (local.length === 0) return newestFirst(remote);
 
+      // com a marca feita, essas builds já subiram antes e só falta tirar a cópia do aparelho
       const known = new Set(remote.map((build) => build.id));
-      const pending = (await legacy.list()).filter(
-        (build) => !known.has(build.id),
-      );
+      const pending = (await flag.isDone())
+        ? []
+        : local.filter((build) => !known.has(build.id));
       for (const build of pending) {
         await table.upsert(buildToRow(build, userId));
       }
       await flag.markDone();
+      // sem apagar, o próximo usuário deste aparelho receberia as mesmas builds
+      for (const build of local) await legacy.remove(build.id);
       return newestFirst([...remote, ...pending]);
     },
     async save(build) {

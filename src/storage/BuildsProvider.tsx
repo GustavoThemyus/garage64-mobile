@@ -28,11 +28,14 @@ const BuildsContext = createContext<BuildsContextValue | null>(null);
 type BuildsProviderProps = {
   children: ReactNode;
   repository?: BuildsRepository;
+  // quando muda, a lista é descartada e relida (outra pessoa entrou)
+  sessionKey?: string;
 };
 
 export function BuildsProvider({
   children,
   repository = localBuildsRepository,
+  sessionKey,
 }: BuildsProviderProps) {
   const [builds, setBuilds] = useState<Build[]>([]);
   const [ready, setReady] = useState(false);
@@ -46,6 +49,8 @@ export function BuildsProvider({
 
   useEffect(() => {
     let alive = true;
+    adopt([]);
+    setReady(false);
     repository
       .list()
       .then((stored) => {
@@ -58,7 +63,7 @@ export function BuildsProvider({
     return () => {
       alive = false;
     };
-  }, [repository, adopt]);
+  }, [repository, adopt, sessionKey]);
 
   // Atualiza a tela na hora e grava depois; se a gravação falhar, relê a lista do repositório.
   const persist = useCallback(

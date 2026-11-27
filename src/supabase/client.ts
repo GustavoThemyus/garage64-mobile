@@ -19,25 +19,28 @@ export function getSupabase(): SupabaseClient {
   return client;
 }
 
-let pending: Promise<string> | null = null;
+let signingIn: Promise<string> | null = null;
 
-// Entra como usuário anônimo na primeira vez e reaproveita a sessão salva depois (docs/deploy.md, seção 4).
-export function ensureUserId(): Promise<string> {
-  pending ??= (async () => {
-    const supabase = getSupabase();
-    const { data } = await supabase.auth.getSession();
-    if (data.session) return data.session.user.id;
+// Devolve o usuário da sessão; sem sessão, entra como anônimo (docs/deploy.md, seção 4). O id não é
+// guardado aqui porque muda quando a pessoa entra ou sai de uma conta.
+export async function ensureUserId(): Promise<string> {
+  const supabase = getSupabase();
+  const { data, error } = await supabase.auth.getSession();
+  if (data.session) return data.session.user.id;
+  // sem rede pra renovar o token: falhar é melhor que trocar a pessoa por um convidado
+  if (error) throw error;
 
-    const { data: signedIn, error } = await supabase.auth.signInAnonymously();
-    if (error || !signedIn.user) {
-      throw error ?? new Error("Anonymous sign-in failed");
+  // chamadas simultâneas esperam o mesmo login, senão cada uma criaria um usuário
+  signingIn ??= (async () => {
+    const { data: signedIn, error: failure } = await supabase.auth.signInAnonymously();
+    if (failure || !signedIn.user) {
+      throw failure ?? new Error("Anonymous sign-in failed");
     }
     return signedIn.user.id;
-  })().catch((error) => {
-    pending = null;
-    throw error;
+  })().finally(() => {
+    signingIn = null;
   });
-  return pending;
+  return signingIn;
 }
 
 // getSession renova o token vencido antes de devolver.
