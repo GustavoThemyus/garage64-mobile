@@ -35,7 +35,7 @@ The behavioral spec lives in [`docs/spec.md`](docs/spec.md) and is the source of
 
 **Settings.** System, Light or Dark theme, project and author info, and links. On iOS the theme selector is the native segmented control, which is Liquid Glass on iOS 26.
 
-**Assistant.** A chat about cars and builds, answered by Google Gemini through `POST /api/assistant`, a Vercel function in this repository. It knows the app catalog, allows 30 questions per user per day, and answers that it is offline when the API is not configured.
+**Assistant.** A chat about cars and builds, answered by Google Gemini through `POST /api/assistant`, a Vercel function in this repository. It replies in the language you write in, knows the app catalog, allows 30 questions per user per day, and answers that it is offline when the API is not configured.
 
 **Theme.** Every color comes from one token set with a real light and dark palette. Components hold no hardcoded colors.
 
