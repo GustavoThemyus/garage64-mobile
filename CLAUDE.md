@@ -113,7 +113,7 @@ O comportamento do app está especificado em `docs/spec.md`, em português. O pl
 - **Em produção:** web na Vercel (`garage64-mobile.vercel.app`, deploy a cada push na `main`), Supabase, Assistant e CI. APK e iOS nativo não foram feitos.
 - **Supabase no ar** (projeto `garage64`, login anônimo, RLS testado com dois usuários e builds do aparelho migradas). Sem as variáveis `EXPO_PUBLIC_SUPABASE_*` o app segue local. Configuração em `README.md` (Database setup). A web na Vercel e o Expo Go usam o mesmo banco, mas cada aparelho é um usuário anônimo diferente.
 - **Sem variáveis, tudo roda local:** catálogo é o mock, builds ficam no aparelho e o Assistant responde que está offline.
-- **Assistant no ar** (Gemini, camada gratuita; responde no idioma da última mensagem, interface em inglês). Testado em produção: respostas, recusa de assunto fora de carros, limite diário por usuário (429) e tabela de uso inacessível pela API. Falta conferir o chat num aparelho.
+- **Assistant no ar** (Gemini, camada gratuita; responde no idioma da última mensagem, interface em inglês). Testado em produção: respostas, recusa de assunto fora de carros, limite diário por usuário (429) e tabela de uso inacessível pela API. Chat conferido pelo autor.
 - **Depende de backend e ainda não existe:** login com e-mail (builds entre aparelhos) e cálculo no servidor (fase 3).
 - **Verificações no último commit:** `tsc` limpo, `expo-doctor` 20/20, `verify:engine` 450/450 e os exports de iOS, Android e web passam.
 
