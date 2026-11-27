@@ -90,7 +90,7 @@ Tela sobreposta ao Catalog. Exibe **todos** os dados do carro presentes no mock:
 - Especificações completas — `specs`
 - Performance — `performance`
 - Curiosidades — `history.curiosities`
-- Aparições em mídia — `history.appearances`
+- Aparições em mídia — `history.appearances`, em etiquetas; um texto longo quebra a linha dentro da tela
 
 A "década" não é campo armazenado: deriva de `info.year`. O país é armazenado como código ISO de duas letras (`info.countryCode`, ex.: `"JP"`); o nome por extenso vem da tabela `src/data/countries.ts`.
 
@@ -256,7 +256,7 @@ O contrato da API está em `docs/deploy.md`, seção 5.
 - **Theme** — System, Light ou Dark. System segue o aparelho; Light e Dark forçam o esquema. A escolha é salva no aparelho. No iOS o seletor é o controle segmentado nativo do sistema (Liquid Glass no iOS 26); no Android e na web é uma versão em JS
 - **About the project** — descrição do Garage64
 - **About the creator** — perfil do autor
-- **Links** — links pessoais/profissionais do autor
+- **Links** — perfil no GitHub, perfil no LinkedIn e código-fonte
 
 ### 8.1 Conta
 

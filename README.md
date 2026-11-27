@@ -24,7 +24,7 @@ The behavioral spec lives in [`docs/spec.md`](docs/spec.md) and is the source of
 
 **Catalog.** A responsive grid of car cards with a press animation. The column count adapts to screen width: 2, 3 or 4. The header button filters by brand, country and type. On iOS it opens a native menu anchored to the button, with one submenu per category. On Android and the web it opens a panel in the corner. Values inside one category add up and categories narrow each other, so Nissan plus Toyota plus Sports Coupe shows the sports coupes of those two brands. "Clear all" resets it.
 
-**Car Detail.** Hero image, identification, type, performance tiles, the full factory spec sheet, curiosities and media appearances. Fields come from the data and are formatted by what they mean: weight is kilograms and pounds, torque is a value at an RPM.
+**Car Detail.** Hero image, identification, type, performance tiles, the full factory spec sheet, curiosities and media appearances (long ones wrap inside their chips). Fields come from the data and are formatted by what they mean: weight is kilograms and pounds, torque is a value at an RPM.
 
 **Compare.** Pick another car and see bars for power, torque, top speed, acceleration, consumption and weight. The better car fills the bar in green. The other car is green up to its own level and red up to the other car's level.
 
@@ -34,7 +34,7 @@ The behavioral spec lives in [`docs/spec.md`](docs/spec.md) and is the source of
 
 **Accounts.** Optional. A profile photo button sits at the top left of every tab and opens the account screen: create an account or sign in with email and password, choose a photo (or keep your initials), change name, email and password, sign out or delete the account. Builds made as a guest come with you.
 
-**Settings.** System, Light or Dark theme, project and author info, and links. On iOS the theme selector is the native segmented control, which is Liquid Glass on iOS 26.
+**Settings.** System, Light or Dark theme, project and author info, and links to GitHub, LinkedIn and the source code. On iOS the theme selector is the native segmented control, which is Liquid Glass on iOS 26.
 
 **Assistant.** A chat about anything automotive (cars, mechanics, history, motorsport, the market), answered by Google Gemini through `POST /api/assistant`, a Vercel function in this repository. It replies in the language you write in, knows the app catalog, allows 30 questions per user per day, and answers that it is offline when the API is not configured.
 

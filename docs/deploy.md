@@ -7,7 +7,7 @@
 ## 1. Visão geral
 
 ```
-Navegador ou Expo Go  --HTTPS-->  Supabase (Postgres + Auth anônima)
+Navegador ou Expo Go  --HTTPS-->  Supabase (Postgres + Auth + Storage)
         |
         +------------HTTPS-->  Função /api/assistant (Vercel)  -->  Gemini
                                           |
@@ -18,6 +18,7 @@ Navegador ou Expo Go  --HTTPS-->  Supabase (Postgres + Auth anônima)
 | --- | --- | --- |
 | Web | no ar | `https://garage64-mobile.vercel.app` |
 | Banco | no ar | projeto Supabase `garage64` |
+| Contas | no ar | `src/auth/`, migration `0003` |
 | Assistant | no ar | `api/assistant.ts`, `server/assistant/` |
 | CI | no ar | `.github/workflows/ci.yml` |
 | APK Android | não feito | `eas.json` pronto |
@@ -63,7 +64,7 @@ O projeto da Vercel aponta pro repositório e publica a cada push na `main`.
 - Tabelas em `supabase/migrations/0001_init.sql`: `cars` (o próprio tipo `Car` em `jsonb`, leitura pública, sem escrita pela API) e `builds` (chave `(user_id, id)`, `id` em texto porque o app gera o próprio; RLS por `auth.uid()`). O arquivo traz os `grant` explícitos, então funciona com a opção "Grant API access to new tables automatically" desligada.
 - Seed: `supabase/seed.sql`, gerado por `npm run seed:sql` a partir de `src/data/carsMoch.ts`.
 - Auth anônima ligada no painel (Authentication, Sign In / Providers).
-- No app, `src/data/repositories.ts` escolhe Supabase quando as duas variáveis existem. O catálogo cai no mock se o banco falhar; as builds do aparelho sobem uma vez na primeira leitura.
+- No app, `src/data/repositories.ts` escolhe Supabase quando as duas variáveis existem. O catálogo cai no mock se o banco falhar; as builds do aparelho são movidas pro banco na primeira leitura.
 - Projetos grátis podem ser pausados por inatividade; conferir a regra atual no painel.
 
 ### Contas
@@ -73,6 +74,7 @@ O projeto da Vercel aponta pro repositório e publica a cada push na `main`.
 
 - Criar conta a partir de um convidado usa `updateUser` e mantém o id do usuário, então as builds continuam.
 - Nome e URL da foto ficam em `user_metadata`.
+- Troca de e-mail: funciona com endereço real. Com `@example.com` o Supabase responde `email_address_invalid`, então testes automáticos não cobrem esse fluxo no projeto real.
 - Sem envio de e-mail: o serviço padrão do Supabase só entrega para a equipe do projeto. Para ter confirmação e recuperação de senha é preciso configurar um SMTP próprio.
 
 **Falta:** recuperação de senha e, sem conexão, mostrar as últimas builds em vez de uma lista vazia.
@@ -84,7 +86,7 @@ O projeto da Vercel aponta pro repositório e publica a cada push na `main`.
 Função da Vercel neste repositório. Contrato de `POST /api/assistant`:
 
 ```
-cabeçalho: Authorization: Bearer <token da sessão anônima do Supabase>
+cabeçalho: Authorization: Bearer <token da sessão do Supabase, de convidado ou de conta>
 corpo:     { "messages": [{ "role": "user" | "assistant", "text": string }] }
            (histórico em ordem, terminando na mensagem nova do usuário, com até 2000 caracteres)
 resposta:  200 { "reply": string }
