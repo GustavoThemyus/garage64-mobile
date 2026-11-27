@@ -230,11 +230,15 @@ Sem nenhuma build salva, a tab mostra um estado vazio explicando como criar a pr
 
 ## 7. Tab: Assistant
 
-**A interface está pronta. A resposta depende do backend (fase 4).**
+Chatbot que tira dúvidas do usuário sobre carros, specs e configurações, usando a API gratuita do Gemini atrás de uma função no servidor.
 
-Chatbot que tira dúvidas do usuário sobre carros, specs e configurações, usando uma API gratuita de LLM atrás do backend.
+- Responde só sobre carros e builds, em inglês e em texto puro. Recebe o catálogo do app como contexto e diz quando não sabe.
+- Limite de 30 perguntas por usuário e 500 no total por dia. Mensagens de até 2000 caracteres.
+- A tela vazia avisa que as respostas vêm do Google Gemini, podem ser revisadas pelo Google e que não se deve enviar dados pessoais.
+- Sem `EXPO_PUBLIC_API_URL` e as variáveis do Supabase, responde que está offline.
+- As mensagens ficam só em memória.
 
-A tela (lista de mensagens, campo de texto, estado de carregando, sugestões) fala só com a interface `AssistantService` em `src/services/assistant.ts`. Hoje a implementação recusa toda mensagem com `AssistantUnavailableError` e a tela mostra isso como uma resposta do assistente ("offline for now"). Quando o backend existir, só esse arquivo muda. As mensagens ficam só em memória.
+O contrato da API está em `docs/deploy.md`, etapa E.
 
 ---
 

@@ -5,7 +5,7 @@ A car catalog and build configurator for enthusiasts: JDM, muscle, classics, tra
 Built with React Native and Expo, in TypeScript.
 
 > **Status: the v1 frontend is complete. The backend is planned and not started.**
-> Everything runs on the device with a local mock catalog. Accounts, cloud storage, server side calculation and the assistant's answers need a backend. The web, Android and environment configuration for deployment is already in the repository, and the data layer is ready to be pointed at a backend. See [Next steps](#next-steps) and [`docs/deploy.md`](docs/deploy.md).
+> Everything runs on the device with a local mock catalog. Supabase and the assistant are optional pieces turned on by environment variables; email accounts and server side calculation are not built. The web, Android and environment configuration for deployment is already in the repository, and the data layer is ready to be pointed at a backend. See [Next steps](#next-steps) and [`docs/deploy.md`](docs/deploy.md).
 
 ---
 
@@ -35,7 +35,7 @@ The behavioral spec lives in [`docs/spec.md`](docs/spec.md) and is the source of
 
 **Settings.** System, Light or Dark theme, project and author info, and links. On iOS the theme selector is the native segmented control, which is Liquid Glass on iOS 26.
 
-**Assistant.** The full chat screen. It talks to a service that is switched off for now, so it answers that it is offline. Plugging in the backend later only changes `src/services/assistant.ts`.
+**Assistant.** A chat about cars and builds, answered by Google Gemini through `POST /api/assistant`, a Vercel function in this repository. It knows the app catalog, allows 30 questions per user per day, and answers that it is offline when the API is not configured.
 
 **Theme.** Every color comes from one token set with a real light and dark palette. Components hold no hardcoded colors.
 
@@ -73,11 +73,12 @@ src/
   engine/                  calculation, compatibility rules, comparison, filters
   storage/                 builds repository, provider and parsing
   supabase/                client, anonymous sign-in and the database repositories
-  services/                assistant service (offline until an API URL is set)
+  services/                assistant client (offline until an API URL is set)
   theme/                   color tokens, spacing, typography, theme provider
   types/                   Car and Build models
 scripts/verify-engine.ts   checks for the engine, filters, storage and services
 supabase/                  SQL schema and the generated catalog seed
+api/ server/               the assistant function (Vercel) and its logic
 public/                    web manifest and icons, copied into the web build
 docs/                      spec (Portuguese) and deployment plan
 app.json eas.json          Expo and EAS Build configuration (Android APK profile)
@@ -141,7 +142,7 @@ In the order I plan to do them. Each step is detailed in [`docs/deploy.md`](docs
 2. **Build the Android APK** with `eas build -p android --profile preview` and share the install link. Confirm the app identifier `com.gustavothemyus.garage64` first, because it cannot change after publishing.
 3. **Continuous integration** is in place (`.github/workflows/ci.yml`): type check, `verify:engine`, `expo-doctor` and the web export on every push to `main` and every pull request.
 4. **Supabase (spec phase 2): done.** The catalog and the builds live in the database with anonymous sign-in, see [Database setup](#database-setup). Sharing builds between devices needs an email login, which is the next piece.
-5. **Next.js API (spec phases 3 and 4).** Move the calculation to the server and answer the Assistant through `POST /api/assistant`. The app already speaks that contract once `EXPO_PUBLIC_API_URL` is set.
+5. **Assistant (spec phase 4):** the code is done, see [Assistant setup](#assistant-setup). Moving the calculation to the server (phase 3) is not done.
 6. **Native iOS build through TestFlight** (optional, needs a paid Apple developer account).
 
 Also pending and not tied to the backend: host the car images myself instead of loading third party URLs.
@@ -154,12 +155,22 @@ Without any configuration the app runs fully local. To turn on the backend piece
 
 | Variable | Turns on |
 | --- | --- |
-| `EXPO_PUBLIC_API_URL` | the Assistant, through `POST /api/assistant` |
+| `EXPO_PUBLIC_API_URL` | the Assistant, through `POST /api/assistant`. Needs the Supabase variables too |
+| `GEMINI_API_KEY`, `GEMINI_MODEL` (optional) | server only: the key the assistant function uses |
 | `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_ANON_KEY` | the catalog and the builds in Supabase. Both must be set, otherwise the app stays local |
 
 Everything named `EXPO_PUBLIC_*` ends up in the app bundle and is public. Never put a secret key there.
 
 The catalog and the builds are read through two small interfaces, `CarsRepository` and `BuildsRepository`. `src/data/repositories.ts` picks the implementation: the local mock and device storage by default, Supabase when both `EXPO_PUBLIC_SUPABASE_*` variables are set. No screen knows which one is in use. The steps are in [`docs/deploy.md`](docs/deploy.md).
+
+### Assistant setup
+
+1. Create a key at aistudio.google.com (Get API key). The free tier is used; Google may use and review what is sent to it, and its terms require users of the API to be 18 or older.
+2. Run `supabase/migrations/0002_assistant_quota.sql` in the Supabase SQL Editor.
+3. In Vercel, add `GEMINI_API_KEY` and `EXPO_PUBLIC_API_URL` (the site address, no trailing slash), then redeploy.
+4. For Expo Go, add `EXPO_PUBLIC_API_URL` to `.env`.
+
+The key stays on the server. Never give it the `EXPO_PUBLIC_` prefix.
 
 ### Database setup
 
@@ -179,7 +190,7 @@ If the database is unreachable, the catalog falls back to the local mock. The bu
 
 **Builds live on one device.** Without Supabase they are stored in AsyncStorage, so clearing the app or browser data deletes them. With Supabase they belong to an anonymous user tied to that device, so clearing the data still loses access to them and they do not appear on another device. Sharing between devices needs an email login, which is not built.
 
-**The Assistant answers nothing yet.** The interface and the HTTP client are done, and the service stays switched off until `EXPO_PUBLIC_API_URL` points to an API that implements the contract in `docs/deploy.md`.
+**The Assistant can be wrong.** Answers come from a language model on a free tier, with daily limits.
 
 **Car images come from third party URLs.** They are not cached, can disappear, and are not covered by the license.
 

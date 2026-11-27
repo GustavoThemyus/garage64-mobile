@@ -8,7 +8,7 @@
 ## 1. Visão geral
 
 ```
-Celular (navegador ou APK)  --HTTPS-->  API Next.js (Vercel)  -->  Supabase (Postgres + Auth)
+Celular (navegador ou APK)  --HTTPS-->  Função /api/assistant (Vercel)  -->  Supabase (Postgres + Auth)
         ^
         |  hoje só esta parte existe: o app roda sozinho, com o mock local e builds no AsyncStorage
 ```
@@ -164,23 +164,35 @@ Variáveis no app (todas públicas por desenho, a segurança vem do RLS): `EXPO_
 
 ---
 
-## 6. Etapa E: backend Next.js (spec fases 3 e 4)
+## 6. Etapa E: Assistant (spec fase 4)
 
-Repositório separado (`garage64-api`) na Vercel. Duas responsabilidades, que são as que justificam o backend (spec §11 item 4):
+**Estado:** código feito. Falta a chave do Gemini, o SQL da cota e as variáveis na Vercel.
 
-- `POST /api/calc`: recebe `{ carId, config }` e devolve o resultado. Usa o mesmo código de `src/engine` (a assinatura de `evaluateBuild` já é a do contrato). O app passa a chamar a API no lugar de rodar local.
-- `POST /api/assistant`: recebe o histórico e a mensagem, chama o LLM e devolve o texto. O app já fala este contrato (`createHttpAssistantService`, ligado quando `EXPO_PUBLIC_API_URL` existe):
-  ```
-  corpo:    { "messages": [{ "role": "user" | "assistant", "text": string }] }
-            (histórico em ordem, terminando na mensagem nova do usuário)
-  resposta: 200 { "reply": string }
-  erro:     qualquer status diferente de 200
-  ```
-  Sem a variável o chat segue avisando que está offline.
+A API é uma função da Vercel neste mesmo repositório (`api/assistant.ts`, com a lógica em `server/assistant/`), publicada junto com o site. Substitui o repositório Next.js separado que estava planejado. O cálculo no servidor (spec fase 3) continua não feito: `src/engine` roda no aparelho.
 
-Variáveis só no servidor: `SUPABASE_SERVICE_ROLE_KEY`, `LLM_API_KEY`. No app só `EXPO_PUBLIC_API_URL`.
+Contrato de `POST /api/assistant`:
 
-Antes de abrir ao público: CORS liberando só o domínio do site, limite de requisições por IP no `/api/assistant`, e validar o corpo de toda rota (tamanho da mensagem, `carId` existente).
+```
+cabeçalho: Authorization: Bearer <token da sessão anônima do Supabase>
+corpo:     { "messages": [{ "role": "user" | "assistant", "text": string }] }
+           (histórico em ordem, terminando na mensagem nova do usuário, com até 2000 caracteres)
+resposta:  200 { "reply": string }
+erro:      400 corpo inválido, 401 sem sessão, 429 limite diário, 502 falha no banco ou no Gemini,
+           503 função sem variáveis
+```
+
+O modelo é o `gemini-3.5-flash-lite` (troca por `GEMINI_MODEL`), na camada gratuita. Nessa camada o Google pode usar e revisar o conteúdo enviado, e os termos exigem 18 anos ou mais. A tela do chat avisa para não enviar dados pessoais.
+
+Limite de uso (`supabase/migrations/0002_assistant_quota.sql`): 30 perguntas por usuário e 500 no total por dia (UTC). Para mudar, edite as constantes no SQL e rode de novo.
+
+Passos:
+
+1. Criar a chave em aistudio.google.com (Get API key).
+2. Rodar a migration `0002` no SQL Editor do Supabase.
+3. Na Vercel, definir `GEMINI_API_KEY` (sem o prefixo `EXPO_PUBLIC_`) e `EXPO_PUBLIC_API_URL=https://garage64-mobile.vercel.app`, e fazer o redeploy.
+4. Para o Expo Go, definir `EXPO_PUBLIC_API_URL` no `.env`.
+
+CORS libera só o domínio do site e `localhost`.
 
 ---
 

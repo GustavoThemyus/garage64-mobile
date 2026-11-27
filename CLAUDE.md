@@ -44,7 +44,7 @@ Regras que não mudam: autor dos commits é o do `git config` do usuário e nunc
 | `npx tsc --noEmit`                                | Checagem de tipos                                               |
 | `npx expo-doctor`                                 | Confere configuração e versões do projeto (20 checagens)        |
 | `npm run seed:sql`                                | Regenera `supabase/seed.sql` a partir do mock                   |
-| `npm run verify:engine`                           | Verifica motor, filtros, storage, repositórios e serviço do Assistant contra os 14 carros do mock (423 checagens) |
+| `npm run verify:engine`                           | Verifica motor, filtros, storage, repositórios e serviço do Assistant contra os 14 carros do mock (448 checagens) |
 
 Precisa de **Node 22.13 ou mais novo** (`.nvmrc` e `engines` pedem 22.x).
 
@@ -95,7 +95,9 @@ O comportamento do app está especificado em `docs/spec.md`, em português. O pl
 
 **Filtros.** Um modelo neutro (`src/components/filters/types.ts`, montado por `filterModels.ts`) alimenta as duas formas de UI. `FilterControl` escolhe: no iOS, `NativeFilterMenu` (balão nativo ancorado no botão do header, um submenu por categoria); no Android e na web, `FilterToolbarButton` mais `FilterPanel` (popover no canto). Regra: **OU dentro de uma categoria, E entre categorias, categoria vazia não filtra** (`filterCars.ts`, `filterBuilds.ts`).
 
-**Serviços e configuração.** `src/services/assistant.ts` expõe uma interface: offline por padrão, e HTTP (`POST {EXPO_PUBLIC_API_URL}/api/assistant`) quando a variável existe. `src/config/env.ts` lê as variáveis `EXPO_PUBLIC_*` (públicas, nunca segredo; veja `.env.example`).
+**Assistant.** `src/services/assistant.ts` (puro) tem a interface, o serviço offline e o HTTP; `src/services/index.ts` escolhe o HTTP só com `EXPO_PUBLIC_API_URL` e Supabase, mandando o token da sessão. O servidor é a função `api/assistant.ts` com a lógica em `server/assistant/` (validação, prompt com o catálogo, Gemini, cota), testada por `verify:engine`. Segredos (`GEMINI_API_KEY`) nunca usam `EXPO_PUBLIC_`. A rewrite do `vercel.json` exclui `/api/`.
+
+**Configuração.** `src/config/env.ts` lê as variáveis `EXPO_PUBLIC_*` (públicas, nunca segredo; veja `.env.example`).
 
 **CI.** `.github/workflows/ci.yml` roda tsc, verify:engine, expo-doctor e o export da web em push na `main` e em pull request.
 
@@ -109,10 +111,11 @@ O comportamento do app está especificado em `docs/spec.md`, em português. O pl
 - **Visual aprovado no iPhone** (Expo Go, SDK 58): tabs nativas, balão de filtro, cards com aro em degradê e seletor nativo de tema.
 - **Web:** o header é opaco e a tab bar tem altura e folga de baixo explícitas (`_layout.web.tsx`). A web nunca terá tab nativa, título grande nem menu nativo do iOS (limite do navegador); o README explica e indica o Expo Go como experiência completa.
 - **Supabase no ar** (projeto `garage64`, login anônimo, RLS testado com dois usuários e builds do aparelho migradas). Sem as variáveis `EXPO_PUBLIC_SUPABASE_*` o app segue local. Configuração em `README.md` (Database setup). A web na Vercel e o Expo Go usam o mesmo banco, mas cada aparelho é um usuário anônimo diferente.
-- **Tudo roda local por padrão.** Catálogo é o mock, builds ficam no aparelho, e o Assistant responde que está offline.
-- **Depende de backend e ainda não existe:** login com e-mail (builds entre aparelhos), cálculo no servidor (fase 3) e a resposta do Assistant (fase 4).
+- **Sem variáveis, tudo roda local:** catálogo é o mock, builds ficam no aparelho e o Assistant responde que está offline.
+- **Assistant codificado, ainda não testado contra o Gemini real.** Falta a chave, rodar a migration 0002 e as variáveis na Vercel (`README.md`, Assistant setup).
+- **Depende de backend e ainda não existe:** login com e-mail (builds entre aparelhos) e cálculo no servidor (fase 3).
 - **Deploy:** a configuração está pronta (web na Vercel, APK pelo EAS). Falta criar as contas e fazer o primeiro deploy. Passos em `README.md` (Next steps) e `docs/deploy.md`.
-- **Verificações no último commit:** `tsc` limpo, `expo-doctor` 20/20, `verify:engine` 423/423 e os exports de iOS, Android e web passam.
+- **Verificações no último commit:** `tsc` limpo, `expo-doctor` 20/20, `verify:engine` 448/448 e os exports de iOS, Android e web passam.
 
 ---
 
