@@ -405,6 +405,7 @@ async function checkAssistantServer() {
 
   check("server: prompt lists every car", carsMoch.every((car) => SYSTEM_PROMPT.includes(car.info.model)));
   check("server: prompt never repeats the brand", carsMoch.every((car) => !SYSTEM_PROMPT.includes(`${car.info.brand} ${car.info.brand}`)));
+  check("server: prompt follows the user's language", SYSTEM_PROMPT.includes("language of the user's latest message") && !SYSTEM_PROMPT.includes("Answer in English"));
   check("server: reads output_text", readReply({ output_text: " ok " }) === "ok");
   check("server: reads model_output steps only", readReply({ steps: [{ type: "thought", content: [{ type: "text", text: "no" }] }, { type: "model_output", content: [{ type: "text", text: "yes" }] }] }) === "yes");
   check("server: no text is null", readReply({ steps: [] }) === null && readReply(null) === null);
