@@ -1,6 +1,6 @@
 # Garage64: deploy e backend
 
-> Estado em 2026-11-27: web, banco, Assistant e integração contínua em produção. Faltam o APK Android, o login com e-mail e o cálculo no servidor.
+> Estado em 2026-11-27: web, banco, Assistant e integração contínua em produção. Faltam o APK Android, a recuperação de senha e o cálculo no servidor.
 
 ---
 
@@ -66,7 +66,16 @@ O projeto da Vercel aponta pro repositório e publica a cada push na `main`.
 - No app, `src/data/repositories.ts` escolhe Supabase quando as duas variáveis existem. O catálogo cai no mock se o banco falhar; as builds do aparelho sobem uma vez na primeira leitura.
 - Projetos grátis podem ser pausados por inatividade; conferir a regra atual no painel.
 
-**Falta:** login com e-mail (ligar um e-mail ao usuário anônimo mantém as builds) e, sem conexão, mostrar as últimas builds em vez de uma lista vazia.
+### Contas
+
+1. Authentication, Sign In / Providers, provedor **Email**: **desligar "Confirm email"** e definir a senha mínima em 8. Ligar também "Allow manual linking".
+2. Rodar `supabase/migrations/0003_accounts.sql`: bucket público `avatars` (2 MB, cada conta grava só na própria pasta) e a função `delete_account()`.
+
+- Criar conta a partir de um convidado usa `updateUser` e mantém o id do usuário, então as builds continuam.
+- Nome e URL da foto ficam em `user_metadata`.
+- Sem envio de e-mail: o serviço padrão do Supabase só entrega para a equipe do projeto. Para ter confirmação e recuperação de senha é preciso configurar um SMTP próprio.
+
+**Falta:** recuperação de senha e, sem conexão, mostrar as últimas builds em vez de uma lista vazia.
 
 ---
 
@@ -88,6 +97,7 @@ erro:      400 corpo inválido, 401 sem sessão, 429 limite diário, 502 falha n
 - O `gemini-3.8-flash` ficou de fora: em 2026-11-27 respondeu 503 (alta demanda) em todas as tentativas. Vale testar de novo no futuro por `GEMINI_MODEL`.
 - Sem busca na internet: a busca do Google não está na camada gratuita. A instrução leva a data do dia e pede o ano de referência em números que mudam.
 - Só as últimas 20 mensagens vão pro modelo.
+- Para quem tem conta, a função lê o usuário em `/auth/v1/user` e põe só o primeiro nome (letras, até 30) na instrução do modelo.
 - Cota em `supabase/migrations/0002_assistant_quota.sql`: 30 por usuário e 500 no total por dia, zerando às 00:00 UTC. Pra mudar, editar as constantes e rodar o arquivo de novo.
 - CORS libera o domínio do site e `localhost`. O app nativo não usa CORS.
 - Camada gratuita: o Google pode usar e revisar o conteúdo, e os termos exigem 18 anos ou mais e falam em uso profissional. Ler os termos antes de divulgar o chat.

@@ -41,9 +41,12 @@ O usuário navega por um catálogo, abre a ficha completa de um carro, monta bui
 
 No iOS e no Android a barra de tabs é a **nativa do sistema** (no iOS 26+, a barra flutuante de vidro). Cada tab tem o próprio Stack, que dá o header com título grande. A web usa uma barra de tabs clássica, ver seção 9.
 
+**Foto de perfil.** No canto superior esquerdo das quatro tabs há a foto de perfil (ou as iniciais; convidado vê um ícone de pessoa). Tocar nela abre a tela **Account**. Sem banco configurado, o botão não aparece.
+
 **Telas fora das tabs** (empilhadas por cima, escondendo a tab bar):
 
 - **Car Detail** — Stack por cima do Catalog. Não é tab.
+- **Account** — modal aberto pela foto de perfil. Ver seção 8.1.
 - **Build Configurator** — acessado de dentro do Car Detail ("Create build") ou da tab Builds (editar uma build salva).
 
 ---
@@ -235,13 +238,14 @@ Sem nenhuma build salva, a tab mostra um estado vazio explicando como criar a pr
 
 Chatbot que tira dúvidas do usuário sobre o mundo automotivo, usando a API gratuita do Gemini atrás de uma função no servidor.
 
+- Para quem tem conta, chama a pessoa pelo primeiro nome (se o nome tiver várias palavras, só a primeira) quando for natural, não em toda resposta.
 - Responde sobre todo o universo automotivo (veículos, specs, história, marcas, mecânica, manutenção, preparação, corridas, mercado, frota, leis de trânsito, cultura, jogos, filmes e miniaturas) e recusa o que não tem relação com veículos.
 - Texto puro, no idioma da última mensagem do usuário (a interface continua em inglês). Recebe o catálogo do app como contexto e diz quando não sabe.
 - Não consulta a internet. Em números que mudam com o tempo, informa o ano de referência, trata como aproximado e avisa que pode estar desatualizado.
 - Limite de 30 perguntas por usuário e 500 no total por dia. Mensagens de até 2000 caracteres.
-- A tela vazia avisa que as respostas vêm do Google Gemini, podem ser revisadas pelo Google e que não se deve enviar dados pessoais.
+- A tela vazia avisa que as respostas vêm do Google Gemini, podem ser revisadas pelo Google, que o primeiro nome de quem tem conta também é enviado e que não se deve enviar dados pessoais.
 - Sem `EXPO_PUBLIC_API_URL` e as variáveis do Supabase, responde que está offline.
-- As mensagens ficam só em memória.
+- As mensagens ficam só em memória e são apagadas quando a pessoa entra ou sai da conta.
 
 O contrato da API está em `docs/deploy.md`, seção 5.
 
@@ -253,6 +257,23 @@ O contrato da API está em `docs/deploy.md`, seção 5.
 - **About the project** — descrição do Garage64
 - **About the creator** — perfil do autor
 - **Links** — links pessoais/profissionais do autor
+
+### 8.1 Conta
+
+**A conta é opcional.** Sem entrar, a pessoa usa o app como convidado.
+
+| Ação | Comportamento |
+| --- | --- |
+| Criar conta | nome (2 a 60), e-mail e senha (8 a 72). As builds feitas como convidado continuam |
+| Entrar | e-mail e senha. As builds de convidado são copiadas para a conta e se juntam às dela |
+| Sair | volta a um convidado novo, sem builds; o chat é limpo |
+| Foto | escolher da galeria (recorte quadrado), trocar ou remover. Sem foto, as iniciais do primeiro e do último nome |
+| Nome | editável |
+| E-mail e senha | trocar exige a senha atual |
+| Excluir conta | pede confirmação e apaga a conta, a foto e as builds |
+
+- **Não há envio de e-mail:** o endereço não é verificado e não existe "esqueci a senha".
+- A foto é pública para quem tiver o link. O perfil não aparece para outros usuários.
 
 ---
 
@@ -361,7 +382,7 @@ Build {
 }
 ```
 
-Builds são anônimas. Com o Supabase configurado, ficam na tabela `builds` e pertencem ao usuário anônimo daquele aparelho; as que já estavam no aparelho sobem uma vez. Sem o Supabase, ficam no AsyncStorage sob a chave versionada `garage64:builds:v1`. A leitura é defensiva nos dois casos: JSON corrompido vira lista vazia e itens inválidos são descartados, sem derrubar o app. Sem conexão com o banco, a lista aparece vazia.
+Com o Supabase configurado, as builds ficam na tabela `builds` e pertencem à conta ou, para convidados, ao usuário anônimo daquele aparelho; as que já estavam no aparelho são movidas pro banco uma vez. Sem o Supabase, ficam no AsyncStorage sob a chave versionada `garage64:builds:v1`. A leitura é defensiva nos dois casos: JSON corrompido vira lista vazia e itens inválidos são descartados, sem derrubar o app. Sem conexão com o banco, a lista aparece vazia.
 
 **Princípio 1:** a Build guarda a **referência** ao carro, não uma cópia dos dados dele.
 
@@ -377,7 +398,7 @@ Itens que precisam de decisão antes ou durante a construção.
 
 2. **Persistência das builds na v1.** O mock é local e somente leitura. Onde as builds salvas ficam? Memória (some ao fechar o app), AsyncStorage (persiste local) ou Supabase já na v1? Resposta: Localmente, em AsyncStorage.
 
-3. **Autenticação.** "Builds do usuário" implica usuário. Tem login? Se sim, Supabase Auth. Se não, as builds são anônimas e locais. Resposta: anônimas e locais na v1.
+3. **Autenticação.** "Builds do usuário" implica usuário. Tem login? Se sim, Supabase Auth. Se não, as builds são anônimas e locais. Resposta: anônimas e locais na v1. **Revisto depois:** contas opcionais com e-mail e senha (seção 8.1).
 
 4. **Next.js + Supabase — sobreposição.** O Supabase já expõe API própria e o app pode consumir direto pelo SDK. Se existe backend Next.js, ele precisa de responsabilidade própria: lógica de cálculo no servidor, chaves de API protegidas, integração com o Assistant. Sem isso, é uma camada a mais sem função. Resposta: é isso mesmo. **Resolvido na fase 4:** no lugar de um projeto Next.js, uma função da Vercel no próprio repositório guarda a chave e fala com o Gemini.
 
@@ -417,8 +438,8 @@ Definir o que o app **não** faz é o que impede o escopo de inchar.
 **Fase 1 — v1 completa, sem backend. Feita.**
 Catalog, Car Detail, Compare, Build Configurator (controles, cálculo em tempo real e validação), Builds (listagem, nomeação, filtro) e Settings (tema, about, links). É aqui que mora o aprendizado de React Native.
 
-**Fase 2 — Persistência. Feita, menos o login.**
-Supabase com usuário anônimo, catálogo e builds no banco. Falta o login com e-mail.
+**Fase 2 — Persistência. Feita.**
+Supabase com catálogo e builds no banco, convidado anônimo e contas opcionais.
 
 **Fase 3 — Cálculo no servidor. Não feita.**
 A decisão do ponto 4 da seção 11 justificou um backend, que hoje existe só pro Assistant.

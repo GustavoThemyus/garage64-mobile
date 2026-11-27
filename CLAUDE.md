@@ -44,7 +44,7 @@ Regras que não mudam: autor dos commits é o do `git config` do usuário e nunc
 | `npx tsc --noEmit`                                | Checagem de tipos                                               |
 | `npx expo-doctor`                                 | Confere configuração e versões do projeto (20 checagens)        |
 | `npm run seed:sql`                                | Regenera `supabase/seed.sql` a partir do mock                   |
-| `npm run verify:engine`                           | Verifica motor, filtros, storage, repositórios e serviço do Assistant contra os 14 carros do mock (458 checagens) |
+| `npm run verify:engine`                           | Verifica motor, filtros, storage, repositórios e serviço do Assistant contra os 14 carros do mock (482 checagens) |
 
 Precisa de **Node 22.13 ou mais novo** (`.nvmrc` e `engines` pedem 22.x).
 
@@ -63,7 +63,7 @@ O comportamento do app está especificado em `docs/spec.md`, em português. O pl
 
 **Roteamento.** `expo-router` 58, baseado em arquivo, com rotas tipadas.
 
-- `app/_layout.tsx` é a raiz. Monta os providers nesta ordem: `AppThemeProvider`, `CarsProvider`, `BuildsProvider`, com os repositórios de `src/data/repositories.ts`. Declara opções das telas `(tabs)` e `carDetails`. `unstable_settings.anchor` mantém `(tabs)` como base da pilha.
+- `app/_layout.tsx` é a raiz. Monta os providers nesta ordem: `AppThemeProvider`, `AuthProvider`, `CarsProvider`, `BuildsProvider` (com o `sessionKey` da conta), com os repositórios de `src/data/repositories.ts`. Declara opções das telas `(tabs)` e `carDetails`. `unstable_settings.anchor` mantém `(tabs)` como base da pilha.
 - `app/(tabs)/_layout.tsx` usa `NativeTabs`: no iOS 26+ é a barra flutuante de vidro do sistema (forma e cápsula não são configuráveis). `_layout.web.tsx` é a barra clássica da web, porque o `NativeTabs` cai num fallback simples ali.
 - Cada tab é um grupo com **o próprio `Stack`**, que é quem dá o header: `(catalog)`, `(builds)`, `(assistant)`, `(settings)`. As opções comuns (título grande, cores) vêm de `src/navigation/useTabStackOptions.ts`.
 - Pra o título grande colapsar ao rolar, e pro sistema desenhar o desfoque sob o header, **a lista da tela precisa ser o primeiro filho da tela** (um Fragment, não uma `View` embrulhando). Foi a causa do título sobreposto no Catalog.
@@ -93,6 +93,8 @@ O comportamento do app está especificado em `docs/spec.md`, em português. O pl
 
 **Builds.** `BuildsProvider` fala com um `BuildsRepository` (`list`, `save`, `remove`, por item). `src/supabase/` tem o cliente (`client.ts`, login anônimo), o mapeamento linha↔build (`buildRows.ts`) e o repositório remoto (`remoteBuildsRepository.ts`, puro e testado; `buildsRepository.ts` liga ao SDK). Na primeira leitura o remoto sobe uma vez as builds do aparelho. SQL em `supabase/migrations/`, seed gerado por `npm run seed:sql`. A implementação local (`localBuildsRepository.ts`) usa o AsyncStorage sob a chave `garage64:builds:v1`, com uma fila de gravação. `buildFromDraft.ts` é a regra pura do id e da data de criação. `parseBuilds.ts` lê o JSON sem nunca quebrar o app.
 
+**Contas.** Opcionais. `src/auth/accountActions.ts` tem as regras (puras, sobre a interface `AuthGateway`, testadas com SDK falso) e `src/supabase/authGateway.ts` liga ao Supabase. `AuthProvider` expõe `status`, `account`, `actions` e `sessionKey`, que muda quando os dados passam a ser de outra pessoa (builds são relidas e o chat é limpo). Convidado é um usuário anônimo; criar conta o converte e mantém as builds. `ensureUserId` nunca guarda o id. Nome e foto ficam em `user_metadata`; fotos no bucket `avatars`. UI em `src/components/account/` e `app/account.tsx`; o botão da foto entra no `headerLeft` de `useTabStackOptions`. Sem envio de e-mail (confirmação desligada).
+
 **Filtros.** Um modelo neutro (`src/components/filters/types.ts`, montado por `filterModels.ts`) alimenta as duas formas de UI. `FilterControl` escolhe: no iOS, `NativeFilterMenu` (balão nativo ancorado no botão do header, um submenu por categoria); no Android e na web, `FilterToolbarButton` mais `FilterPanel` (popover no canto). Regra: **OU dentro de uma categoria, E entre categorias, categoria vazia não filtra** (`filterCars.ts`, `filterBuilds.ts`).
 
 **Assistant.** `src/services/assistant.ts` (puro) tem a interface, o serviço offline e o HTTP; `src/services/index.ts` escolhe o HTTP só com `EXPO_PUBLIC_API_URL` e Supabase, mandando o token da sessão. O servidor é a função `api/assistant.ts` com a lógica em `server/assistant/` (validação, prompt com o catálogo e a data, Gemini com modelo principal e reserva, cota), testada por `verify:engine`. Segredos (`GEMINI_API_KEY`) nunca usam `EXPO_PUBLIC_`. A rewrite do `vercel.json` exclui `/api/`.
@@ -110,12 +112,13 @@ O comportamento do app está especificado em `docs/spec.md`, em português. O pl
 - **Frontend da v1 completo**, com as 4 tabs da spec: Catalog (grade, filtros), Car Detail (7 blocos), Compare, Build Configurator (controles, resultado em tempo real, avisos de compatibilidade), Builds (editar, renomear, excluir, filtrar), Settings (tema, sobre, links) e Assistant (tela de chat completa).
 - **Visual aprovado no iPhone** (Expo Go, SDK 58): tabs nativas, balão de filtro, cards com aro em degradê e seletor nativo de tema.
 - **Web:** o header é opaco e a tab bar tem altura e folga de baixo explícitas (`_layout.web.tsx`). A web nunca terá tab nativa, título grande nem menu nativo do iOS (limite do navegador); o README explica e indica o Expo Go como experiência completa.
+- **Contas codificadas, ainda não testadas contra o projeto real.** Falta desligar "Confirm email", rodar a `0003` e conferir as telas (`README.md`, Accounts setup).
 - **Em produção:** web na Vercel (`garage64-mobile.vercel.app`, deploy a cada push na `main`), Supabase, Assistant e CI. APK e iOS nativo não foram feitos.
 - **Supabase no ar** (projeto `garage64`, login anônimo, RLS testado com dois usuários e builds do aparelho migradas). Sem as variáveis `EXPO_PUBLIC_SUPABASE_*` o app segue local. Configuração em `README.md` (Database setup). A web na Vercel e o Expo Go usam o mesmo banco, mas cada aparelho é um usuário anônimo diferente.
 - **Sem variáveis, tudo roda local:** catálogo é o mock, builds ficam no aparelho e o Assistant responde que está offline.
 - **Assistant no ar** (Gemini, camada gratuita; escopo automotivo amplo, `gemini-3.6-flash` com reserva no flash-lite, sem busca na internet; responde no idioma da última mensagem, interface em inglês). Testado em produção: respostas, recusa de assunto fora de carros, limite diário por usuário (429) e tabela de uso inacessível pela API. Chat conferido pelo autor.
-- **Depende de backend e ainda não existe:** login com e-mail (builds entre aparelhos) e cálculo no servidor (fase 3).
-- **Verificações no último commit:** `tsc` limpo, `expo-doctor` 20/20, `verify:engine` 458/458 e os exports de iOS, Android e web passam.
+- **Depende de backend e ainda não existe:** recuperação de senha (precisa de SMTP) e cálculo no servidor (fase 3).
+- **Verificações no último commit:** `tsc` limpo, `expo-doctor` 20/20, `verify:engine` 482/482 e os exports de iOS, Android e web passam.
 
 ---
 

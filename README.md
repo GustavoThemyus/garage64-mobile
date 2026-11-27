@@ -4,7 +4,7 @@ A car catalog and build configurator for enthusiasts: JDM, muscle, classics, tra
 
 Built with React Native and Expo, in TypeScript.
 
-> **Status: live.** The web version runs at [garage64-mobile.vercel.app](https://garage64-mobile.vercel.app), with the catalog and the saved builds in Supabase and a chat assistant answered by Google Gemini. For the full iOS look, run it in Expo Go. Email accounts, server side calculation and a published native app are not built. See [Next steps](#next-steps).
+> **Status: live.** The web version runs at [garage64-mobile.vercel.app](https://garage64-mobile.vercel.app), with the catalog and the saved builds in Supabase and a chat assistant answered by Google Gemini. For the full iOS look, run it in Expo Go. Accounts are optional. Password recovery, server side calculation and a published native app are not built. See [Next steps](#next-steps).
 
 ---
 
@@ -30,7 +30,9 @@ The behavioral spec lives in [`docs/spec.md`](docs/spec.md) and is the source of
 
 **Build Configurator.** Sliders for displacement and valves, native switches for all-wheel drive and nitrous, and single choice lists for aspiration, transmission, wheels, brakes and steering. Every control starts at the factory value. Power, torque, top speed, acceleration and consumption recalculate on every change, with the difference against factory. If the car's own rules reject a choice, the build shows a warning with the reason and can still be saved.
 
-**Builds.** Saved builds in one-per-row cards, stored in Supabase under an anonymous user, or only on the device when Supabase is not configured. Tap to edit, rename, delete, and filter by base car, brand, power range and compatibility.
+**Builds.** Saved builds in one-per-row cards, stored in Supabase under your account (or under an anonymous guest), or only on the device when Supabase is not configured. Tap to edit, rename, delete, and filter by base car, brand, power range and compatibility.
+
+**Accounts.** Optional. A profile photo button sits at the top left of every tab and opens the account screen: create an account or sign in with email and password, choose a photo (or keep your initials), change name, email and password, sign out or delete the account. Builds made as a guest come with you.
 
 **Settings.** System, Light or Dark theme, project and author info, and links. On iOS the theme selector is the native segmented control, which is Liquid Glass on iOS 26.
 
@@ -53,7 +55,7 @@ Cards are not glass. They use the Garage64 surface: a subtle gradient fill with 
 | App | React Native `0.88`, React `19.3`, Expo SDK `58` |
 | Language | TypeScript `6`, `strict` |
 | Routing | `expo-router` `58`, file based, typed routes, native tabs |
-| Data | Supabase (Postgres, anonymous auth, Row Level Security), with a local mock of 14 cars as fallback |
+| Data | Supabase (Postgres, anonymous and email auth, Storage for photos, Row Level Security), with a local mock of 14 cars as fallback |
 | Storage | Supabase for builds; AsyncStorage for the theme preference, the auth session and the local mode |
 | Assistant | A Vercel function that calls the Gemini API |
 | Styling | `StyleSheet`, a central theme module, Reanimated for motion |
@@ -67,8 +69,10 @@ app/                       routes (expo-router)
     (catalog) (builds) (assistant) (settings)   one Stack per tab
   carDetails.tsx           car detail
   configurator.tsx         build configurator
+  account.tsx              sign in, sign up and profile
 src/
-  components/              shared UI, plus detail/, configurator/, chat/ and filters/
+  auth/                    account rules, validation and the session provider
+  components/              shared UI, plus account/, detail/, configurator/, chat/ and filters/
   data/                    car mock, catalog repository and provider, repository selection, parts catalog, formatters
   config/                  environment variables
   engine/                  calculation, compatibility rules, comparison, filters
@@ -140,7 +144,7 @@ There is no test runner and no linter. `verify:engine` covers the calculation, t
 
 In the order I plan to do them. Deployment details are in [`docs/deploy.md`](docs/deploy.md).
 
-1. **Email login**, so the builds follow the person across devices.
+1. **Password recovery**, which needs a custom email (SMTP) service.
 2. **Host the car images myself** instead of loading third party URLs.
 3. **Android APK** with `eas build -p android --profile preview`. Confirm the app identifier `com.gustavothemyus.garage64` first, because it cannot change after publishing.
 4. **Server side calculation** (spec phase 3).
@@ -173,6 +177,11 @@ The catalog and the builds are read through two small interfaces, `CarsRepositor
 
 If the database is unreachable, the catalog falls back to the local mock. The builds list does not: it shows empty until the connection is back.
 
+### Accounts setup
+
+1. In Supabase, open Authentication, Sign In / Providers, **Email**: turn **Confirm email** off and set the minimum password length to 8. Also turn on **Allow manual linking**.
+2. Run `supabase/migrations/0003_accounts.sql` in the SQL Editor of the same project.
+
 ### Assistant setup
 
 1. Create a key at aistudio.google.com (Get API key). The free tier is used; Google may use and review what is sent to it, and its terms require users of the API to be 18 or older.
@@ -190,7 +199,9 @@ Limits: 30 questions per user and 500 in total per day, resetting at 00:00 UTC. 
 
 **The calculation is simulated.** It is a plain model, not measurements. It is easy to tune, but the numbers are not real.
 
-**Builds belong to one device.** Each browser or app is a different anonymous user. Clearing its data loses access to the builds, and a build saved on the web does not appear in Expo Go. Sharing between devices needs an email login, which is not built.
+**Guest builds belong to one device.** Each browser or app is a different anonymous guest. Clearing its data loses access to the builds. Sign in to see the same builds everywhere.
+
+**Accounts have no email.** The address is not verified and there is no password recovery: a forgotten password means a lost account. Profile photos are public to anyone with the link.
 
 **The Assistant can be wrong and has no live data.** Answers come from a language model on a free tier, with daily limits. Google Search is not available on that tier, so figures that change over time (fleet size, prices, laws) come from the model's training, may be outdated or differ between answers. The conversation is not saved.
 
