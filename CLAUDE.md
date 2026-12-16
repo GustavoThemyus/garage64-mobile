@@ -70,6 +70,7 @@ O comportamento do app está especificado em `docs/spec.md`, em português. O pl
 - Cada tab é um grupo com **o próprio `Stack`**, que é quem dá o header: `(catalog)`, `(builds)`, `(assistant)`, `(settings)`. As opções comuns (título grande, cores) vêm de `src/navigation/useTabStackOptions.ts`.
 - Pra o título grande colapsar ao rolar, e pro sistema desenhar o desfoque sob o header, **a lista da tela precisa ser o primeiro filho da tela** (um Fragment, não uma `View` embrulhando). Foi a causa do título sobreposto no Catalog.
 - A pilha raiz está em `src/navigation/RootStack`: no iOS é a nativa (gesto, vidro, conta como modal); no Android e na web é a em JavaScript (`expo-router/js-stack`, com `GestureHandlerRootView`), porque a nativa não deixa escolher duração nem curva. As opções comuns vêm de `useRootScreenOptions.ts`, que dá ao `(tabs)` um título dinâmico (`TAB_TITLES`); ao criar uma tab nova, inclua o nome ali.
+- Na web a pilha em JavaScript precisa do `fitToWindow` (`useStackTransition.ts`) em todo `cardStyle`, e o `#root` do `public/index.html` precisa de `overflow: hidden`. Sem os dois, as telas internas deixam de rolar no celular.
 - `app/carDetails.tsx` e `app/configurator.tsx` ficam na raiz do Stack e cobrem a tab bar. O configurator recebe `carId` (nova build) ou `buildId` (editar).
 - Na web o app é uma página única (`web.output: "single"`) e o HTML base é `public/index.html`. A faixa `#status-strip` de lá evita o desfoque do iOS 26 no app instalado; a cor dela, do `body` e do `theme-color` segue o tema do app (`applyWebChrome` no `ThemeProvider`), e os headers da web precisam usar `theme.background`.
 
@@ -88,7 +89,7 @@ O comportamento do app está especificado em `docs/spec.md`, em português. O pl
 
 **Desempenho e carregamento.**
 
-- Foto de carro sempre por `src/components/CarImage.tsx` (`expo-image`, cache em disco, volta pra URL original se a menor falhar). `src/data/imageUrl.ts` mapeia cada foto do mock pra uma variante de 600 px; foto nova precisa de entrada ali. O destaque do detalhe usa `full`.
+- Foto de carro sempre por `src/components/CarImage.tsx` (`expo-image`, cache em disco, volta pra URL original se a variante falhar). `src/data/imageUrl.ts` mapeia cada foto do mock pra uma variante de 600 px (cards) e uma de 1024 px (destaque do detalhe, que mostra a pequena enquanto a grande chega); foto nova precisa de entrada ali.
 - Carregamento é skeleton (`src/components/skeleton/`), nunca spinner ou texto. A web ainda tem um em `public/index.html`, antes do JavaScript.
 - O repositório do Supabase guarda o último catálogo no AsyncStorage (`garage64:cars:v1`, `getCachedCars`).
 - `app.json`: React Compiler ligado e `asyncRoutes: false` (bundle web único).
