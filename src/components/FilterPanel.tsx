@@ -3,6 +3,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import Animated, { FadeIn, FadeOut } from "react-native-reanimated";
 
 import { GlassSurface } from "@/src/components/GlassSurface";
+import { useI18n } from "@/src/i18n/LanguageProvider";
 import { radius, spacing, typography } from "@/src/theme/tokens";
 import { useTheme } from "@/src/theme/useTheme";
 
@@ -24,6 +25,7 @@ export function FilterPanel({
   children,
 }: FilterPanelProps) {
   const theme = useTheme();
+  const { t } = useI18n();
 
   if (!isOpen) return null;
 
@@ -32,7 +34,7 @@ export function FilterPanel({
       <Pressable
         style={styles.backdrop}
         onPress={onClose}
-        accessibilityLabel="Close filters"
+        accessibilityLabel={t.filters.close}
       />
 
       <Animated.View
@@ -54,11 +56,11 @@ export function FilterPanel({
               onPress={onClear}
               disabled={!canClear}
               accessibilityRole="button"
-              accessibilityLabel="Clear all filters"
+              accessibilityLabel={t.filters.clearAll}
               style={{ opacity: canClear ? 1 : 0.4 }}
             >
               <Text style={[styles.clearText, { color: theme.accentText }]}>
-                Clear all
+                {t.filters.clearAll}
               </Text>
             </Pressable>
 

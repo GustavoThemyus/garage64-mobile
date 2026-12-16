@@ -1,29 +1,28 @@
 import Constants from "expo-constants";
-import { ScrollView, StyleSheet, Text } from "react-native";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
 
 import { InfoRow } from "@/src/components/detail/InfoRow";
 import { SectionCard } from "@/src/components/detail/SectionCard";
 import { LinkRow } from "@/src/components/LinkRow";
 import { SegmentedControl } from "@/src/components/SegmentedControl";
-import {
-  CREATOR,
-  LINKS,
-  PROJECT_DESCRIPTION,
-  PROJECT_DISCLAIMER,
-} from "@/src/data/creator";
+import { CREATOR, LINKS } from "@/src/data/creator";
+import { useI18n } from "@/src/i18n/LanguageProvider";
+import { Language } from "@/src/i18n/language";
 import { ThemePreference } from "@/src/theme/ThemeProvider";
 import { spacing, typography } from "@/src/theme/tokens";
 import { useTheme, useThemeController } from "@/src/theme/useTheme";
 
-const THEME_OPTIONS: { id: ThemePreference; label: string }[] = [
-  { id: "system", label: "System" },
-  { id: "light", label: "Light" },
-  { id: "dark", label: "Dark" },
+const THEMES: ThemePreference[] = ["system", "light", "dark"];
+
+const LANGUAGE_OPTIONS: { id: Language; label: string }[] = [
+  { id: "pt", label: "PT" },
+  { id: "en", label: "EN" },
 ];
 
 export default function SettingsScreen() {
   const theme = useTheme();
   const { preference, setPreference } = useThemeController();
+  const { t, language, setLanguage } = useI18n();
   const version = Constants.expoConfig?.version ?? "1.0.0";
 
   return (
@@ -32,38 +31,46 @@ export default function SettingsScreen() {
       contentInsetAdjustmentBehavior="automatic"
       contentContainerStyle={styles.content}
     >
-      <SectionCard title="Theme">
-        <SegmentedControl
-          options={THEME_OPTIONS}
-          value={preference}
-          onChange={setPreference}
-        />
+      <SectionCard title={t.settings.language}>
+        <View style={styles.control}>
+          <SegmentedControl options={LANGUAGE_OPTIONS} value={language} onChange={setLanguage} />
+        </View>
       </SectionCard>
 
-      <SectionCard title="About the project">
+      <SectionCard title={t.settings.theme}>
+        <View style={styles.control}>
+          <SegmentedControl
+            options={THEMES.map((id) => ({ id, label: t.settings.themes[id].title }))}
+            value={preference}
+            onChange={setPreference}
+          />
+        </View>
+      </SectionCard>
+
+      <SectionCard title={t.settings.aboutProject}>
         <Text style={[styles.paragraph, { color: theme.textPrimary }]}>
-          {PROJECT_DESCRIPTION}
+          {t.settings.description}
         </Text>
         <Text style={[styles.paragraph, { color: theme.textSecondary }]}>
-          {PROJECT_DISCLAIMER}
+          {t.settings.disclaimer}
         </Text>
-        <InfoRow label="Version" value={version} isLast />
+        <InfoRow label={t.settings.version} value={version} isLast />
       </SectionCard>
 
-      <SectionCard title="About the creator">
+      <SectionCard title={t.settings.aboutCreator}>
         <Text style={[styles.name, { color: theme.textPrimary }]}>
           {CREATOR.name}
         </Text>
         <Text style={[styles.paragraph, { color: theme.textSecondary }]}>
-          {CREATOR.bio}
+          {t.settings.bio}
         </Text>
       </SectionCard>
 
-      <SectionCard title="Links">
+      <SectionCard title={t.settings.links}>
         {LINKS.map((link, index) => (
           <LinkRow
             key={link.id}
-            label={link.label}
+            label={t.settings.linkLabels[link.id]}
             url={link.url}
             isLast={index === LINKS.length - 1}
           />
@@ -77,6 +84,9 @@ const styles = StyleSheet.create({
   content: {
     padding: spacing.lg,
     gap: spacing.xl,
+  },
+  control: {
+    paddingVertical: spacing.md,
   },
   paragraph: {
     ...typography.body,

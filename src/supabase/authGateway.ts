@@ -42,7 +42,7 @@ export const supabaseAuthGateway: AuthGateway = {
     });
     if (error) throw error;
     if (!data.session || !data.user) {
-      throw new AccountError("Check your e-mail to confirm the account.");
+      throw new AccountError("confirmByEmail");
     }
     return toAccount(data.user);
   },

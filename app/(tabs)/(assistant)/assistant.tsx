@@ -13,6 +13,7 @@ import {
 import { useAuth } from "@/src/auth/AuthProvider";
 import { Composer } from "@/src/components/chat/Composer";
 import { MessageBubble } from "@/src/components/chat/MessageBubble";
+import { useI18n } from "@/src/i18n/LanguageProvider";
 import { assistantService } from "@/src/services";
 import {
   AssistantUnavailableError,
@@ -21,17 +22,12 @@ import {
 import { radius, spacing, typography } from "@/src/theme/tokens";
 import { useTheme } from "@/src/theme/useTheme";
 
-const SUGGESTIONS = [
-  "What makes the Skyline GT-R R34 special?",
-  "Which car here is the lightest?",
-  "How does a turbo change a Civic?",
-];
-
 let nextId = 0;
 const newId = () => `m${(nextId += 1)}`;
 
 export default function AssistantScreen() {
   const theme = useTheme();
+  const { t } = useI18n();
   const listRef = useRef<FlatList<ChatMessage>>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState("");
@@ -67,8 +63,8 @@ export default function AssistantScreen() {
       if (stale()) return;
       const text =
         error instanceof AssistantUnavailableError
-          ? error.message
-          : "Something went wrong. Try again in a moment.";
+          ? t.assistant.errors[error.reason]
+          : t.assistant.genericError;
       setMessages([
         ...history,
         { id: newId(), role: "assistant", text, isError: true },
@@ -96,16 +92,16 @@ export default function AssistantScreen() {
         ListEmptyComponent={
           <View style={styles.intro}>
             <Text style={[styles.introTitle, { color: theme.textPrimary }]}>
-              Ask me about cars
+              {t.assistant.title}
             </Text>
             <Text style={[styles.introText, { color: theme.textSecondary }]}>
-              Cars, mechanics, history, motorsport and your builds.
+              {t.assistant.text}
             </Text>
             <Text style={[styles.introNote, { color: theme.textSecondary }]}>
-              Answers come from Google Gemini and may be reviewed by Google. If you are signed in, your first name is sent too. Do not share personal data.
+              {t.assistant.note}
             </Text>
             <View style={styles.suggestions}>
-              {SUGGESTIONS.map((suggestion) => (
+              {t.assistant.suggestions.map((suggestion) => (
                 <Pressable
                   key={suggestion}
                   onPress={() => send(suggestion)}

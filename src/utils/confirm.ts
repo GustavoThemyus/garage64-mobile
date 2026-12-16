@@ -5,6 +5,7 @@ export function confirmDestructive(
   title: string,
   message: string,
   confirmLabel: string,
+  cancelLabel: string,
   onConfirm: () => void,
 ) {
   if (Platform.OS === "web") {
@@ -15,7 +16,7 @@ export function confirmDestructive(
   }
 
   Alert.alert(title, message, [
-    { text: "Cancel", style: "cancel" },
+    { text: cancelLabel, style: "cancel" },
     { text: confirmLabel, style: "destructive", onPress: onConfirm },
   ]);
 }

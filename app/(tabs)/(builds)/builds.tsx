@@ -13,6 +13,7 @@ import {
   EMPTY_BUILD_FILTERS,
   filterBuilds,
 } from "@/src/engine/filterBuilds";
+import { useI18n } from "@/src/i18n/LanguageProvider";
 import { useBuilds } from "@/src/storage/BuildsProvider";
 import { spacing } from "@/src/theme/tokens";
 import { Build } from "@/src/types/build";
@@ -23,6 +24,7 @@ export default function BuildsScreen() {
   const { builds, ready, renameBuild, deleteBuild } = useBuilds();
   const [criteria, setCriteria] = useState<BuildFilterCriteria>(EMPTY_BUILD_FILTERS);
   const [renaming, setRenaming] = useState<Build | null>(null);
+  const { t, language } = useI18n();
 
   const sorted = useMemo(
     () => [...builds].sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
@@ -40,13 +42,16 @@ export default function BuildsScreen() {
     onChange: setCriteria,
     onClear: () => setCriteria(EMPTY_BUILD_FILTERS),
     resultCount: visible.length,
+    t,
+    language,
   });
 
   function handleDelete(build: Build) {
     confirmDestructive(
-      "Delete build",
-      `"${build.name}" will be removed from this device.`,
-      "Delete",
+      t.builds.deleteTitle,
+      t.builds.deleteMessage(build.name),
+      t.common.delete,
+      t.common.cancel,
       () => deleteBuild(build.id),
     );
   }
@@ -57,8 +62,8 @@ export default function BuildsScreen() {
   if (builds.length === 0) {
     return (
       <EmptyState
-        title="No builds yet"
-        message="Open a car in the Catalog and tap Create build."
+        title={t.builds.emptyTitle}
+        message={t.builds.emptyMessage}
       />
     );
   }
@@ -68,8 +73,8 @@ export default function BuildsScreen() {
     <>
       {visible.length === 0 ? (
         <EmptyState
-          title="No builds match"
-          message="Change or clear the filters to see your builds."
+          title={t.builds.noMatchTitle}
+          message={t.builds.noMatchMessage}
         />
       ) : (
         <FlatList

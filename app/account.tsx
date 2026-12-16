@@ -5,6 +5,7 @@ import { useAuth } from "@/src/auth/AuthProvider";
 import { GuestForm } from "@/src/components/account/GuestForm";
 import { ProfileForm } from "@/src/components/account/ProfileForm";
 import { EmptyState } from "@/src/components/EmptyState";
+import { useI18n } from "@/src/i18n/LanguageProvider";
 import { spacing, typography } from "@/src/theme/tokens";
 import { useTheme } from "@/src/theme/useTheme";
 
@@ -17,6 +18,7 @@ function close() {
 export default function AccountScreen() {
   const theme = useTheme();
   const { status, account } = useAuth();
+  const { t } = useI18n();
 
   return (
     <>
@@ -24,18 +26,18 @@ export default function AccountScreen() {
         options={{
           headerRight: () => (
             <Pressable onPress={close} hitSlop={8} accessibilityRole="button" style={styles.done}>
-              <Text style={[styles.doneLabel, { color: theme.accentText }]}>Done</Text>
+              <Text style={[styles.doneLabel, { color: theme.accentText }]}>{t.common.done}</Text>
             </Pressable>
           ),
         }}
       />
       {status === "unavailable" ? (
         <EmptyState
-          title="Accounts unavailable"
-          message="This copy of the app is not connected to a database."
+          title={t.account.unavailableTitle}
+          message={t.account.unavailableMessage}
         />
       ) : status === "loading" ? (
-        <EmptyState title="Loading account" />
+        <EmptyState title={t.account.loading} />
       ) : (
         <KeyboardAvoidingView
           behavior={Platform.OS === "ios" ? "padding" : undefined}

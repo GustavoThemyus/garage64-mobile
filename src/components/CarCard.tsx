@@ -3,6 +3,7 @@ import CountryFlag from "react-native-country-flag";
 import { PressHighlight } from "@/src/components/PressHighlight";
 import { SurfaceCard } from "@/src/components/SurfaceCard";
 import { usePressHighlight } from "@/src/components/usePressHighlight";
+import { useI18n } from "@/src/i18n/LanguageProvider";
 import { radius, spacing, typography } from "@/src/theme/tokens";
 import { useTheme } from "@/src/theme/useTheme";
 import { Car } from "../types/car";
@@ -17,6 +18,7 @@ interface CarCardProps {
 // estica até a altura do vizinho da linha. Antes, o rodapé quebrava só em alguns tipos e desalinhava a grade.
 export default function CarCard({ car, onPress, cardWidth }: CarCardProps) {
   const theme = useTheme();
+  const { ct } = useI18n();
   const { progress, onPressIn, onPressOut } = usePressHighlight();
 
   return (
@@ -69,7 +71,7 @@ export default function CarCard({ car, onPress, cardWidth }: CarCardProps) {
               style={[styles.typeText, { color: theme.badgeText }]}
               numberOfLines={1}
             >
-              {car.specs.type}
+              {ct(car.specs.type)}
             </Text>
           </View>
           <Text style={[styles.power, { color: theme.accentText }]}>

@@ -1,3 +1,5 @@
+import type { Strings } from "../../i18n/en";
+import type { Language } from "../../i18n/language";
 import { FilterCriteria, hasActiveFilters } from "../../data/filterCars";
 import { getFilterOptions } from "../../data/filterOptions";
 import {
@@ -11,10 +13,6 @@ import { Build } from "../../types/build";
 import { Car } from "../../types/car";
 import { FilterMenuModel } from "./types";
 
-function plural(count: number, singular: string): string {
-  return `${count} ${singular}${count === 1 ? "" : "s"}`;
-}
-
 function toggled<T>(list: T[], value: T): T[] {
   return list.includes(value)
     ? list.filter((item) => item !== value)
@@ -27,6 +25,8 @@ type CarFilterModelInput = {
   onToggle: (category: keyof FilterCriteria, value: string) => void;
   onClear: () => void;
   resultCount: number;
+  t: Strings;
+  language: Language;
 };
 
 export function buildCarFilterModel({
@@ -35,12 +35,14 @@ export function buildCarFilterModel({
   onToggle,
   onClear,
   resultCount,
+  t,
+  language,
 }: CarFilterModelInput): FilterMenuModel {
-  const options = getFilterOptions(cars);
+  const options = getFilterOptions(cars, language);
   const active = hasActiveFilters(filters);
 
   return {
-    resultLabel: plural(resultCount, "car"),
+    resultLabel: t.filters.cars(resultCount),
     active,
     canClear: active,
     onClear,
@@ -48,7 +50,7 @@ export function buildCarFilterModel({
       {
         kind: "multi",
         id: "brand",
-        title: "Brand",
+        title: t.fields.brand,
         options: options.brands,
         selected: filters.selectedBrand,
         onToggle: (value) => onToggle("selectedBrand", value),
@@ -56,7 +58,7 @@ export function buildCarFilterModel({
       {
         kind: "multi",
         id: "country",
-        title: "Country",
+        title: t.filters.country,
         options: options.countries,
         selected: filters.selectedCountry,
         onToggle: (value) => onToggle("selectedCountry", value),
@@ -64,7 +66,7 @@ export function buildCarFilterModel({
       {
         kind: "multi",
         id: "type",
-        title: "Type",
+        title: t.fields.type,
         options: options.types,
         selected: filters.selectedType,
         onToggle: (value) => onToggle("selectedType", value),
@@ -80,13 +82,11 @@ type BuildFilterModelInput = {
   onChange: (criteria: BuildFilterCriteria) => void;
   onClear: () => void;
   resultCount: number;
+  t: Strings;
+  language: Language;
 };
 
-const COMPATIBILITY_OPTIONS: { value: CompatibilityFilter; label: string }[] = [
-  { value: "all", label: "All" },
-  { value: "compatible", label: "Compatible" },
-  { value: "warnings", label: "With warnings" },
-];
+const COMPATIBILITY_VALUES: CompatibilityFilter[] = ["all", "compatible", "warnings"];
 
 // As opções de carro e marca são só as dos carros que têm build salva.
 export function buildBuildFilterModel({
@@ -96,6 +96,7 @@ export function buildBuildFilterModel({
   onChange,
   onClear,
   resultCount,
+  t,
 }: BuildFilterModelInput): FilterMenuModel {
   const usedIds = new Set(builds.map((build) => build.carId));
   const usedCars = cars.filter((car) => usedIds.has(car.info.id));
@@ -103,7 +104,7 @@ export function buildBuildFilterModel({
   const active = hasActiveBuildFilters(criteria);
 
   return {
-    resultLabel: plural(resultCount, "build"),
+    resultLabel: t.filters.builds(resultCount),
     active,
     canClear: active,
     onClear,
@@ -111,7 +112,7 @@ export function buildBuildFilterModel({
       {
         kind: "multi",
         id: "base-car",
-        title: "Base car",
+        title: t.filters.baseCar,
         options: usedCars.map((car) => ({
           value: String(car.info.id),
           label: car.info.model,
@@ -123,7 +124,7 @@ export function buildBuildFilterModel({
       {
         kind: "multi",
         id: "brand",
-        title: "Brand",
+        title: t.fields.brand,
         options: brands.map((brand) => ({ value: brand, label: brand })),
         selected: criteria.brands,
         onToggle: (value) =>
@@ -132,8 +133,8 @@ export function buildBuildFilterModel({
       {
         kind: "single",
         id: "power",
-        title: "Power",
-        options: HP_RANGES.map(({ id, label }) => ({ value: id, label })),
+        title: t.filters.power,
+        options: HP_RANGES.map(({ id }) => ({ value: id, label: t.filters.hpRanges[id] })),
         value: criteria.hpRange,
         onChange: (value) =>
           onChange({ ...criteria, hpRange: value as HpRangeId }),
@@ -141,8 +142,11 @@ export function buildBuildFilterModel({
       {
         kind: "single",
         id: "compatibility",
-        title: "Compatibility",
-        options: COMPATIBILITY_OPTIONS,
+        title: t.filters.compatibility,
+        options: COMPATIBILITY_VALUES.map((value) => ({
+          value,
+          label: t.filters.compatibilityOptions[value],
+        })),
         value: criteria.compatibility,
         onChange: (value) =>
           onChange({ ...criteria, compatibility: value as CompatibilityFilter }),

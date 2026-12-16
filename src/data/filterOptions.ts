@@ -1,3 +1,4 @@
+import { carText, Language } from "../i18n/language";
 import { Car } from "../types/car";
 import { countryName } from "./countries";
 
@@ -14,7 +15,7 @@ function unique(values: string[]): string[] {
 }
 
 // As opções saem do catálogo: valor é o que o filtro compara ("JP"), label é o que o usuário lê.
-export function getFilterOptions(cars: Car[]): FilterOptions {
+export function getFilterOptions(cars: Car[], language: Language = "en"): FilterOptions {
   return {
     brands: unique(cars.map((car) => car.info.brand)).map((value) => ({
       value,
@@ -22,11 +23,11 @@ export function getFilterOptions(cars: Car[]): FilterOptions {
     })),
     countries: unique(cars.map((car) => car.info.countryCode)).map((value) => ({
       value,
-      label: countryName(value),
+      label: countryName(value, language),
     })),
     types: unique(cars.map((car) => car.specs.type)).map((value) => ({
       value,
-      label: value,
+      label: carText(value, language),
     })),
   };
 }

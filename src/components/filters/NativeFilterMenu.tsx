@@ -1,5 +1,6 @@
 import { Stack } from "expo-router";
 
+import { useI18n } from "@/src/i18n/LanguageProvider";
 import { FilterMenuModel, FilterMenuSection } from "./types";
 
 function sectionTitle(section: FilterMenuSection): string {
@@ -15,11 +16,12 @@ function sectionTitle(section: FilterMenuSection): string {
 // Escolha múltipla usa unstable_keepPresented: o balão não fecha a cada toque, mas o iOS recria o menu e o
 // submenu aberto volta ao menu principal (limitação documentada do Expo).
 export function NativeFilterMenu({ model }: { model: FilterMenuModel }) {
+  const { t } = useI18n();
   return (
     <Stack.Toolbar placement="right">
       <Stack.Toolbar.Menu
         title={model.resultLabel}
-        accessibilityLabel="Filters"
+        accessibilityLabel={t.filters.label}
         icon={
           model.active
             ? "line.3.horizontal.decrease.circle.fill"
@@ -57,7 +59,7 @@ export function NativeFilterMenu({ model }: { model: FilterMenuModel }) {
           disabled={!model.canClear}
           onPress={model.onClear}
         >
-          Clear all
+          {t.filters.clearAll}
         </Stack.Toolbar.MenuAction>
       </Stack.Toolbar.Menu>
     </Stack.Toolbar>

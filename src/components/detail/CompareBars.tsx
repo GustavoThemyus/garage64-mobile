@@ -10,6 +10,7 @@ import {
   formatMetricValue,
   MetricComparison,
 } from "@/src/engine/compare";
+import { useI18n } from "@/src/i18n/LanguageProvider";
 import { radius, spacing, typography } from "@/src/theme/tokens";
 import { useTheme } from "@/src/theme/useTheme";
 
@@ -22,6 +23,7 @@ type CompareBarProps = {
 // O verde vai até o score do carro (1 = o melhor dos dois). No carro pior, o trecho até o teto do outro fica vermelho.
 function CompareBar({ name, comparison, side }: CompareBarProps) {
   const theme = useTheme();
+  const { t } = useI18n();
   const { metric } = comparison;
   const own = comparison[side];
   const isWorse = comparison.winner !== "tie" && comparison.winner !== side;
@@ -46,7 +48,7 @@ function CompareBar({ name, comparison, side }: CompareBarProps) {
     <View
       style={styles.bar}
       accessible
-      accessibilityLabel={`${name}, ${metric.label}, ${formatMetricValue(metric, own.value)}`}
+      accessibilityLabel={`${name}, ${t.fields[metric.key]}, ${formatMetricValue(metric, own.value)}`}
     >
       <View style={styles.barHeader}>
         <Text
@@ -100,6 +102,7 @@ type CompareBarsProps = {
 
 export function CompareBars({ nameA, nameB, comparisons }: CompareBarsProps) {
   const theme = useTheme();
+  const { t } = useI18n();
 
   return (
     <View style={styles.list}>
@@ -107,14 +110,14 @@ export function CompareBars({ nameA, nameB, comparisons }: CompareBarsProps) {
         const { metric, winner, gapPercent } = comparison;
         const verdict =
           winner === "tie"
-            ? "Tie"
+            ? t.compare.tie
             : `${winner === "a" ? nameA : nameB} +${gapPercent}%`;
 
         return (
           <View key={metric.key} style={styles.metric}>
             <View style={styles.metricHeader}>
               <Text style={[styles.metricLabel, { color: theme.textPrimary }]}>
-                {metric.label}
+                {t.fields[metric.key]}
               </Text>
               <Text style={[styles.verdict, { color: theme.positive }]}>
                 {verdict}

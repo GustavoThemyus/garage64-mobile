@@ -1,5 +1,4 @@
 import { Car } from "../types/car";
-import { dictionary } from "../data/dictionary";
 
 type CompareMetricKey =
   | "hp"
@@ -13,7 +12,6 @@ export type BetterWhen = "higher" | "lower";
 
 export type CompareMetric = {
   key: CompareMetricKey;
-  label: string;
   unit: string;
   betterWhen: BetterWhen;
   decimals: number;
@@ -23,7 +21,6 @@ export type CompareMetric = {
 const COMPARE_METRICS: CompareMetric[] = [
   {
     key: "hp",
-    label: dictionary.performance.hp,
     unit: "HP",
     betterWhen: "higher",
     decimals: 0,
@@ -31,7 +28,6 @@ const COMPARE_METRICS: CompareMetric[] = [
   },
   {
     key: "torque",
-    label: dictionary.performance.torque,
     unit: "Nm",
     betterWhen: "higher",
     decimals: 0,
@@ -39,7 +35,6 @@ const COMPARE_METRICS: CompareMetric[] = [
   },
   {
     key: "topSpeed",
-    label: dictionary.performance.topSpeed,
     unit: "km/h",
     betterWhen: "higher",
     decimals: 0,
@@ -47,7 +42,6 @@ const COMPARE_METRICS: CompareMetric[] = [
   },
   {
     key: "acceleration",
-    label: dictionary.performance.acceleration,
     unit: "s",
     betterWhen: "lower",
     decimals: 1,
@@ -55,7 +49,6 @@ const COMPARE_METRICS: CompareMetric[] = [
   },
   {
     key: "consumption",
-    label: dictionary.performance.consumption,
     unit: "km/L",
     betterWhen: "higher",
     decimals: 1,
@@ -63,7 +56,6 @@ const COMPARE_METRICS: CompareMetric[] = [
   },
   {
     key: "weight",
-    label: dictionary.specs.weight,
     unit: "kg",
     betterWhen: "lower",
     decimals: 0,

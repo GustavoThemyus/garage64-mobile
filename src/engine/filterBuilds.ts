@@ -4,13 +4,13 @@ import { Car } from "../types/car";
 export type HpRangeId = "any" | "under-200" | "200-300" | "300-400" | "over-400";
 
 // Faixas no formato [min, max): 300 entra em "300-400", não em "200-300".
-export const HP_RANGES: { id: HpRangeId; label: string; min: number; max: number }[] =
+export const HP_RANGES: { id: HpRangeId; min: number; max: number }[] =
   [
-    { id: "any", label: "Any", min: 0, max: Infinity },
-    { id: "under-200", label: "Under 200", min: 0, max: 200 },
-    { id: "200-300", label: "200 to 300", min: 200, max: 300 },
-    { id: "300-400", label: "300 to 400", min: 300, max: 400 },
-    { id: "over-400", label: "400 and up", min: 400, max: Infinity },
+    { id: "any", min: 0, max: Infinity },
+    { id: "under-200", min: 0, max: 200 },
+    { id: "200-300", min: 200, max: 300 },
+    { id: "300-400", min: 300, max: 400 },
+    { id: "over-400", min: 400, max: Infinity },
   ];
 
 export type CompatibilityFilter = "all" | "compatible" | "warnings";

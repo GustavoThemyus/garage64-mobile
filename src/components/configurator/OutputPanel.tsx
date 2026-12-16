@@ -4,6 +4,7 @@ import { StatTile } from "@/src/components/detail/StatTile";
 import { getPerformanceStats } from "@/src/data/formatters";
 import { formatDelta } from "@/src/engine/delta";
 import { EvaluatedBuild } from "@/src/engine/evaluate";
+import { useI18n } from "@/src/i18n/LanguageProvider";
 import { spacing, typography } from "@/src/theme/tokens";
 import { useTheme } from "@/src/theme/useTheme";
 
@@ -14,7 +15,8 @@ type OutputPanelProps = {
 
 export function OutputPanel({ result, factory }: OutputPanelProps) {
   const theme = useTheme();
-  const stats = getPerformanceStats(result.performance);
+  const { t, language } = useI18n();
+  const stats = getPerformanceStats(result.performance, language);
   const base = factory.performance;
   const now = result.performance;
 
@@ -30,14 +32,14 @@ export function OutputPanel({ result, factory }: OutputPanelProps) {
 
   return (
     <View style={styles.root}>
-      <Text style={[styles.title, { color: theme.textSecondary }]}>Result</Text>
+      <Text style={[styles.title, { color: theme.textSecondary }]}>{t.configurator.result}</Text>
       <View style={styles.tiles}>
         {stats.map((stat) => (
           <StatTile key={stat.key} stat={stat} delta={deltas[stat.key]} />
         ))}
       </View>
       <Text style={[styles.weight, { color: theme.textSecondary }]}>
-        Weight {result.weightKg} kg
+        {t.configurator.weight(result.weightKg)}
         {weightDelta ? ` (${weightDelta.text} kg)` : ""}
       </Text>
     </View>

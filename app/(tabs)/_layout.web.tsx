@@ -3,6 +3,7 @@ import { Tabs } from "expo-router";
 import type { ColorValue } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { useI18n } from "@/src/i18n/LanguageProvider";
 import { useTheme } from "@/src/theme/useTheme";
 
 type IconName = React.ComponentProps<typeof Ionicons>["name"];
@@ -17,6 +18,7 @@ function tabIcon(name: IconName) {
 export default function TabLayoutWeb() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
+  const { t } = useI18n();
 
   return (
     <Tabs
@@ -37,19 +39,19 @@ export default function TabLayoutWeb() {
     >
       <Tabs.Screen
         name="(catalog)"
-        options={{ title: "Catalog", tabBarIcon: tabIcon("car-sport") }}
+        options={{ title: t.tabs.catalog, tabBarIcon: tabIcon("car-sport") }}
       />
       <Tabs.Screen
         name="(builds)"
-        options={{ title: "Builds", tabBarIcon: tabIcon("construct") }}
+        options={{ title: t.tabs.builds, tabBarIcon: tabIcon("construct") }}
       />
       <Tabs.Screen
         name="(assistant)"
-        options={{ title: "Assistant", tabBarIcon: tabIcon("chatbubbles") }}
+        options={{ title: t.tabs.assistant, tabBarIcon: tabIcon("chatbubbles") }}
       />
       <Tabs.Screen
         name="(settings)"
-        options={{ title: "Settings", tabBarIcon: tabIcon("settings") }}
+        options={{ title: t.tabs.settings, tabBarIcon: tabIcon("settings") }}
       />
     </Tabs>
   );

@@ -8,6 +8,7 @@ import Animated, {
 } from "react-native-reanimated";
 
 import type { FilterOption } from "@/src/data/filterOptions";
+import { useI18n } from "@/src/i18n/LanguageProvider";
 import { radius, spacing, typography } from "@/src/theme/tokens";
 import { useTheme } from "@/src/theme/useTheme";
 
@@ -25,6 +26,7 @@ export function FilterSection({
   onToggle,
 }: FilterSectionProps) {
   const theme = useTheme();
+  const { t } = useI18n();
   const [expanded, setExpanded] = useState(false);
 
   return (
@@ -34,7 +36,7 @@ export function FilterSection({
         style={styles.header}
         accessibilityRole="button"
         accessibilityState={{ expanded }}
-        accessibilityLabel={`${title} filters`}
+        accessibilityLabel={t.filters.section(title)}
       >
         <Text style={[styles.title, { color: theme.textPrimary }]}>
           {title}

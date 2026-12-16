@@ -2,6 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { ControlCard } from "@/src/components/configurator/ControlCard";
+import { useI18n } from "@/src/i18n/LanguageProvider";
 import { radius, spacing, typography } from "@/src/theme/tokens";
 import { useTheme } from "@/src/theme/useTheme";
 
@@ -26,6 +27,7 @@ export function OptionPicker({
   onChange,
 }: OptionPickerProps) {
   const theme = useTheme();
+  const { t } = useI18n();
 
   return (
     <ControlCard title={title}>
@@ -61,7 +63,7 @@ export function OptionPicker({
               </Text>
               {option.isFactory ? (
                 <Text style={[styles.badge, { color: theme.textSecondary }]}>
-                  Factory
+                  {t.configurator.factory}
                 </Text>
               ) : null}
             </Pressable>

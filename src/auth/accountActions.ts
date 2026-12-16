@@ -1,17 +1,14 @@
 import { BuildsRepository } from "../storage/buildsRepository";
 import { Build } from "../types/build";
-import { AccountError } from "./errors";
+import { AccountError, ErrorKey } from "./errors";
 import { cleanName } from "./names";
 import { AuthGateway } from "./types";
 import { emailError, nameError, passwordError } from "./validation";
 
-function ensureValid(...errors: (string | null)[]) {
+function ensureValid(...errors: (ErrorKey | null)[]) {
   const first = errors.find((error) => error !== null);
   if (first) throw new AccountError(first);
 }
-
-const CONFIRMATION_ON =
-  "E-mail confirmation is turned on for this project, so the change could not be completed.";
 
 export function createAccountActions(auth: AuthGateway, builds: BuildsRepository) {
   // Só as builds de convidado acompanham a pessoa: as de uma conta ficam na conta.
@@ -27,7 +24,7 @@ export function createAccountActions(auth: AuthGateway, builds: BuildsRepository
 
   async function signedIn() {
     const account = await auth.current();
-    if (!account || account.anonymous) throw new AccountError("Sign in first.");
+    if (!account || account.anonymous) throw new AccountError("signInFirst");
     return account;
   }
 
@@ -51,21 +48,19 @@ export function createAccountActions(auth: AuthGateway, builds: BuildsRepository
         return;
       }
       const converted = await auth.update({ email, data: { name } });
-      if (converted.email !== email) throw new AccountError(CONFIRMATION_ON);
+      if (converted.email !== email) throw new AccountError("confirmationOn");
       await auth.update({ password });
       await auth.refresh();
     },
 
     async signIn(rawEmail: string, password: string) {
       const email = rawEmail.trim().toLowerCase();
-      ensureValid(emailError(email), password ? null : "Enter your password.");
+      ensureValid(emailError(email), password ? null : "missingPassword");
 
       const carried = await guestBuilds();
       await auth.signIn(email, password);
       await copy(carried).catch(() => {
-        throw new AccountError(
-          "You are signed in, but the builds made as a guest could not be copied.",
-        );
+        throw new AccountError("guestBuildsNotCopied");
       });
     },
 
@@ -86,7 +81,7 @@ export function createAccountActions(auth: AuthGateway, builds: BuildsRepository
       ensureValid(emailError(email));
       await confirmPassword(currentPassword);
       const updated = await auth.update({ email });
-      if (updated.email !== email) throw new AccountError(CONFIRMATION_ON);
+      if (updated.email !== email) throw new AccountError("confirmationOn");
     },
 
     async changePassword(currentPassword: string, password: string) {

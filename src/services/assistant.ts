@@ -1,3 +1,5 @@
+import { en } from "../i18n/en";
+
 export type ChatMessage = {
   id: string;
   role: "user" | "assistant";
@@ -5,9 +7,11 @@ export type ChatMessage = {
   isError?: boolean;
 };
 
+export type AssistantFailure = keyof typeof en.assistant.errors;
+
 export class AssistantUnavailableError extends Error {
-  constructor(message: string) {
-    super(message);
+  constructor(readonly reason: AssistantFailure) {
+    super(en.assistant.errors[reason]);
     this.name = "AssistantUnavailableError";
   }
 }
@@ -18,9 +22,7 @@ export interface AssistantService {
 
 export const offlineAssistantService: AssistantService = {
   async sendMessage() {
-    throw new AssistantUnavailableError(
-      "The assistant is offline: this copy of the app is not connected to the Garage64 API.",
-    );
+    throw new AssistantUnavailableError("offline");
   },
 };
 
@@ -59,14 +61,10 @@ export function createHttpAssistantService(
         });
 
         if (response.status === 429) {
-          throw new AssistantUnavailableError(
-            "The assistant reached today's question limit. Try again tomorrow.",
-          );
+          throw new AssistantUnavailableError("limit");
         }
         if (!response.ok) {
-          throw new AssistantUnavailableError(
-            "The assistant could not answer right now. Try again in a moment.",
-          );
+          throw new AssistantUnavailableError("failed");
         }
 
         const data: unknown = await response.json();
@@ -75,16 +73,12 @@ export function createHttpAssistantService(
             ? (data as { reply?: unknown }).reply
             : undefined;
         if (typeof reply !== "string" || reply.length === 0) {
-          throw new AssistantUnavailableError(
-            "The assistant sent an answer the app could not read.",
-          );
+          throw new AssistantUnavailableError("unreadable");
         }
         return reply;
       } catch (error) {
         if (error instanceof AssistantUnavailableError) throw error;
-        throw new AssistantUnavailableError(
-          "Could not reach the assistant. Check your connection and try again.",
-        );
+        throw new AssistantUnavailableError("network");
       } finally {
         clearTimeout(timeout);
       }

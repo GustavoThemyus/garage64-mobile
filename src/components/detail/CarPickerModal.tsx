@@ -10,6 +10,7 @@ import {
 } from "react-native";
 
 import { useCars } from "@/src/data/CarsProvider";
+import { useI18n } from "@/src/i18n/LanguageProvider";
 import { radius, spacing, typography } from "@/src/theme/tokens";
 import { useTheme } from "@/src/theme/useTheme";
 
@@ -30,6 +31,7 @@ export function CarPickerModal({
   onClose,
 }: CarPickerModalProps) {
   const theme = useTheme();
+  const { t } = useI18n();
   const { cars: allCars } = useCars();
   const cars = allCars.filter((car) => car.info.id !== excludeCarId);
 
@@ -43,15 +45,15 @@ export function CarPickerModal({
       <View style={[styles.sheet, { backgroundColor: theme.background }]}>
         <View style={styles.header}>
           <Text style={[styles.title, { color: theme.textPrimary }]}>
-            Choose a car
+            {t.compare.pickerTitle}
           </Text>
           <Pressable
             onPress={onClose}
             accessibilityRole="button"
-            accessibilityLabel="Cancel"
+            accessibilityLabel={t.common.cancel}
           >
             <Text style={[styles.cancel, { color: theme.accentText }]}>
-              Cancel
+              {t.common.cancel}
             </Text>
           </Pressable>
         </View>

@@ -1,12 +1,20 @@
 import { Ionicons } from "@expo/vector-icons";
 import { StyleSheet, Text, View } from "react-native";
 
+import { useI18n } from "@/src/i18n/LanguageProvider";
+import type { WarningParams } from "@/src/i18n/en";
 import { radius, spacing, typography } from "@/src/theme/tokens";
 import { useTheme } from "@/src/theme/useTheme";
 import { BuildWarning } from "@/src/types/build";
 
-export function CompatibilityPanel({ warnings }: { warnings: BuildWarning[] }) {
+type CompatibilityPanelProps = {
+  warnings: BuildWarning[];
+  params: WarningParams;
+};
+
+export function CompatibilityPanel({ warnings, params }: CompatibilityPanelProps) {
   const theme = useTheme();
+  const { t } = useI18n();
   const compatible = warnings.length === 0;
   const tone = compatible ? theme.positive : theme.negative;
 
@@ -22,12 +30,12 @@ export function CompatibilityPanel({ warnings }: { warnings: BuildWarning[] }) {
           color={tone}
         />
         <Text style={[styles.title, { color: theme.textPrimary }]}>
-          {compatible ? "Compatible build" : "Compatibility warnings"}
+          {compatible ? t.configurator.compatibleTitle : t.configurator.warningsTitle}
         </Text>
       </View>
       {compatible ? (
         <Text style={[styles.message, { color: theme.textSecondary }]}>
-          This car supports every choice you made.
+          {t.configurator.compatibleMessage}
         </Text>
       ) : (
         warnings.map((warning) => (
@@ -35,7 +43,7 @@ export function CompatibilityPanel({ warnings }: { warnings: BuildWarning[] }) {
             key={warning.code}
             style={[styles.message, { color: theme.textPrimary }]}
           >
-            {`• ${warning.message}`}
+            {`• ${t.warnings[warning.code](params)}`}
           </Text>
         ))
       )}

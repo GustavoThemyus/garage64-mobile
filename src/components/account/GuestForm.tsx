@@ -6,6 +6,7 @@ import { MIN_PASSWORD } from "@/src/auth/validation";
 import { ActionButton } from "@/src/components/ActionButton";
 import { SectionCard } from "@/src/components/detail/SectionCard";
 import { SegmentedControl } from "@/src/components/SegmentedControl";
+import { useI18n } from "@/src/i18n/LanguageProvider";
 import { spacing, typography } from "@/src/theme/tokens";
 import { useTheme } from "@/src/theme/useTheme";
 import { FormField } from "./FormField";
@@ -14,14 +15,14 @@ import { useSubmit } from "./useSubmit";
 
 type Mode = "signIn" | "create";
 
-const MODES: { id: Mode; label: string }[] = [
-  { id: "signIn", label: "Sign in" },
-  { id: "create", label: "Create account" },
-];
-
 export function GuestForm() {
   const theme = useTheme();
   const { actions } = useAuth();
+  const { t } = useI18n();
+  const modes: { id: Mode; label: string }[] = [
+    { id: "signIn", label: t.account.signIn },
+    { id: "create", label: t.account.create },
+  ];
   const { pending, error, done, submit } = useSubmit();
   const [mode, setMode] = useState<Mode>("signIn");
   const [name, setName] = useState("");
@@ -39,16 +40,15 @@ export function GuestForm() {
   return (
     <View style={styles.container}>
       <Text style={[styles.intro, { color: theme.textSecondary }]}>
-        You are using Garage64 as a guest. With an account your builds follow you to other
-        devices. Builds made as a guest come with you.
+        {t.account.guestIntro}
       </Text>
-      <SegmentedControl options={MODES} value={mode} onChange={setMode} />
+      <SegmentedControl options={modes} value={mode} onChange={setMode} />
 
-      <SectionCard title={creating ? "New account" : "Your account"}>
+      <SectionCard title={creating ? t.account.newAccount : t.account.yourAccount}>
         <View style={styles.fields}>
           {creating ? (
             <FormField
-              label="Name"
+              label={t.account.name}
               value={name}
               onChangeText={setName}
               autoComplete="name"
@@ -57,7 +57,7 @@ export function GuestForm() {
             />
           ) : null}
           <FormField
-            label="E-mail"
+            label={t.account.email}
             value={email}
             onChangeText={setEmail}
             autoComplete="email"
@@ -66,7 +66,7 @@ export function GuestForm() {
             autoCapitalize="none"
           />
           <FormField
-            label="Password"
+            label={t.account.password}
             value={password}
             onChangeText={setPassword}
             secureTextEntry
@@ -77,13 +77,12 @@ export function GuestForm() {
           />
           {creating ? (
             <Text style={[styles.hint, { color: theme.textSecondary }]}>
-              At least {MIN_PASSWORD} characters. There is no password recovery yet, so keep it
-              somewhere safe.
+              {t.account.passwordHint(MIN_PASSWORD)}
             </Text>
           ) : null}
           <FormMessage error={error} done={done} />
           <ActionButton
-            label={pending ? "Please wait" : creating ? "Create account" : "Sign in"}
+            label={pending ? t.common.wait : creating ? t.account.create : t.account.signIn}
             onPress={send}
             disabled={pending}
           />

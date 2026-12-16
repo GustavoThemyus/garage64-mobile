@@ -3,6 +3,7 @@ import { Platform } from "react-native";
 
 import { FilterPanel } from "@/src/components/FilterPanel";
 import { FilterToolbarButton } from "@/src/components/FilterToolbarButton";
+import { useI18n } from "@/src/i18n/LanguageProvider";
 import { FilterPanelContent } from "./FilterPanelContent";
 import { NativeFilterMenu } from "./NativeFilterMenu";
 import { FilterMenuModel } from "./types";
@@ -16,6 +17,7 @@ export function FilterControl({ model }: { model: FilterMenuModel }) {
 
 function PanelFilterControl({ model }: { model: FilterMenuModel }) {
   const [open, setOpen] = useState(false);
+  const { t } = useI18n();
 
   return (
     <>
@@ -28,7 +30,7 @@ function PanelFilterControl({ model }: { model: FilterMenuModel }) {
         onClose={() => setOpen(false)}
         onClear={model.onClear}
         canClear={model.canClear}
-        doneLabel={`Show ${model.resultLabel}`}
+        doneLabel={t.filters.show(model.resultLabel)}
       >
         <FilterPanelContent sections={model.sections} />
       </FilterPanel>

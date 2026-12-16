@@ -1,5 +1,5 @@
+import { carText, Language, STRINGS } from "../i18n/language";
 import { Car } from "../types/car";
-import { dictionary } from "./dictionary";
 
 type SpecValue = string | number | number[];
 
@@ -14,11 +14,11 @@ export type PerformanceStat = {
 };
 
 // "1999" vira "1990s"
-function decadeOf(year: number): string {
-  return `${Math.floor(year / 10) * 10}s`;
+function decadeOf(year: number, language: Language): string {
+  return STRINGS[language].values.decade(Math.floor(year / 10) * 10);
 }
 
-function formatSpecValue(field: string, value: SpecValue): string {
+function formatSpecValue(field: string, value: SpecValue, language: Language): string {
   if (field === "weight" && Array.isArray(value)) {
     return `${value[0]} kg / ${value[1]} lb`;
   }
@@ -26,42 +26,41 @@ function formatSpecValue(field: string, value: SpecValue): string {
     return `${value.toFixed(1)} L`;
   }
   if (field === "valves" && typeof value === "number") {
-    return value === 0 ? "None (rotary)" : String(value);
+    return value === 0 ? STRINGS[language].values.noValves : String(value);
   }
-  return String(value);
+  return carText(String(value), language);
 }
 
-// O rótulo vem do dicionário, nunca do nome da chave.
-export function getSpecRows(car: Car): DetailRow[] {
+// O rótulo vem dos textos da interface, nunca do nome da chave.
+export function getSpecRows(car: Car, language: Language = "en"): DetailRow[] {
+  const labels: Record<string, string> = STRINGS[language].fields;
   return Object.entries(car.specs).map(([field, value]) => ({
     key: field,
-    label: dictionary.specs[field as keyof typeof dictionary.specs] ?? field,
-    value: formatSpecValue(field, value),
+    label: labels[field] ?? field,
+    value: formatSpecValue(field, value, language),
   }));
 }
 
-export function getIdentificationRows(car: Car): DetailRow[] {
+export function getIdentificationRows(car: Car, language: Language = "en"): DetailRow[] {
   const { info } = car;
+  const label = STRINGS[language].fields;
   return [
-    { key: "brand", label: dictionary.info.brand, value: info.brand },
-    { key: "model", label: dictionary.info.model, value: info.model },
-    { key: "year", label: dictionary.info.year, value: String(info.year) },
-    { key: "decade", label: dictionary.info.decade, value: decadeOf(info.year) },
-    { key: "color", label: dictionary.info.color, value: info.color },
-    {
-      key: "generation",
-      label: dictionary.info.generation,
-      value: info.generation,
-    },
+    { key: "brand", label: label.brand, value: info.brand },
+    { key: "model", label: label.model, value: info.model },
+    { key: "year", label: label.year, value: String(info.year) },
+    { key: "decade", label: label.decade, value: decadeOf(info.year, language) },
+    { key: "color", label: label.color, value: carText(info.color, language) },
+    { key: "generation", label: label.generation, value: carText(info.generation, language) },
   ];
 }
 
 // torque é [Nm, rpm] (duas grandezas); topSpeed é [km/h, mph] (uma, em duas unidades)
 export function getPerformanceStats(
   performance: Car["performance"],
+  language: Language = "en",
 ): PerformanceStat[] {
   const { hp, torque, topSpeed, acceleration, consumption } = performance;
-  const label = dictionary.performance;
+  const { fields: label, values } = STRINGS[language];
 
   return [
     { key: "hp", label: label.hp, value: String(hp), unit: "HP" },
@@ -70,7 +69,7 @@ export function getPerformanceStats(
       label: label.torque,
       value: String(torque[0]),
       unit: "Nm",
-      detail: `at ${torque[1]} rpm`,
+      detail: values.atRpm(torque[1]),
     },
     {
       key: "topSpeed",
@@ -84,7 +83,7 @@ export function getPerformanceStats(
       label: label.acceleration,
       value: acceleration.toFixed(1),
       unit: "s",
-      detail: "0 to 100 km/h",
+      detail: values.zeroTo100,
     },
     {
       key: "consumption",

@@ -12,12 +12,12 @@ import { StatTile } from "@/src/components/detail/StatTile";
 import { EmptyState } from "@/src/components/EmptyState";
 import { useCars } from "@/src/data/CarsProvider";
 import { countryName } from "@/src/data/countries";
-import { dictionary } from "@/src/data/dictionary";
 import {
   getIdentificationRows,
   getPerformanceStats,
   getSpecRows,
 } from "@/src/data/formatters";
+import { useI18n } from "@/src/i18n/LanguageProvider";
 import { radius, spacing, typography } from "@/src/theme/tokens";
 import { useTheme } from "@/src/theme/useTheme";
 
@@ -27,24 +27,25 @@ export default function CarDetails() {
   const { carId } = useLocalSearchParams<{ carId: string }>();
   const { getCar, ready } = useCars();
   const car = getCar(Number(carId));
+  const { t, language, ct } = useI18n();
 
-  if (!car && !ready) return <EmptyState title="Loading car" />;
+  if (!car && !ready) return <EmptyState title={t.detail.loading} />;
 
   if (!car) {
     return (
       <>
-        <Stack.Screen options={{ title: "Not found" }} />
+        <Stack.Screen options={{ title: t.screens.notFound }} />
         <EmptyState
-          title="Car not found"
-          message="This car is not in the catalog."
+          title={t.detail.notFoundTitle}
+          message={t.detail.notFoundMessage}
         />
       </>
     );
   }
 
-  const identification = getIdentificationRows(car);
-  const stats = getPerformanceStats(car.performance);
-  const specs = getSpecRows(car);
+  const identification = getIdentificationRows(car, language);
+  const stats = getPerformanceStats(car.performance, language);
+  const specs = getSpecRows(car, language);
 
   return (
     <ScrollView
@@ -70,9 +71,9 @@ export default function CarDetails() {
           {car.info.model}
         </Text>
         <View style={styles.chips}>
-          <Chip label={car.specs.type} />
+          <Chip label={ct(car.specs.type)} />
           <Chip
-            label={countryName(car.info.countryCode)}
+            label={countryName(car.info.countryCode, language)}
             leading={
               <CountryFlag
                 isoCode={car.info.countryCode.toLowerCase()}
@@ -83,7 +84,7 @@ export default function CarDetails() {
         </View>
       </View>
 
-      <SectionCard title="Identification">
+      <SectionCard title={t.detail.identification}>
         {identification.map((row, index) => (
           <InfoRow
             key={row.key}
@@ -96,7 +97,7 @@ export default function CarDetails() {
 
       <View style={styles.section}>
         <Text style={[styles.sectionTitle, { color: theme.textSecondary }]}>
-          Performance
+          {t.detail.performance}
         </Text>
         <View style={styles.tiles}>
           {stats.map((stat) => (
@@ -105,7 +106,7 @@ export default function CarDetails() {
         </View>
       </View>
 
-      <SectionCard title="Specifications">
+      <SectionCard title={t.detail.specifications}>
         {specs.map((row, index) => (
           <InfoRow
             key={row.key}
@@ -116,7 +117,7 @@ export default function CarDetails() {
         ))}
       </SectionCard>
 
-      <SectionCard title={dictionary.history.curiosities}>
+      <SectionCard title={t.fields.curiosities}>
         {car.history.curiosities.map((text, index) => (
           <Text
             key={index}
@@ -129,25 +130,25 @@ export default function CarDetails() {
               },
             ]}
           >
-            {text}
+            {ct(text)}
           </Text>
         ))}
       </SectionCard>
 
       <View style={styles.section}>
         <Text style={[styles.sectionTitle, { color: theme.textSecondary }]}>
-          {dictionary.history.appearances}
+          {t.fields.appearances}
         </Text>
         <View style={styles.chips}>
           {car.history.appearances.map((appearance) => (
-            <Chip key={appearance} label={appearance} />
+            <Chip key={appearance} label={ct(appearance)} />
           ))}
         </View>
       </View>
 
       <View style={styles.actions}>
         <ActionButton
-          label="Create build"
+          label={t.detail.createBuild}
           onPress={() =>
             router.push({
               pathname: "/configurator",

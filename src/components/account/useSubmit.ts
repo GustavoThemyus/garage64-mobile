@@ -1,6 +1,7 @@
 import { useState } from "react";
 
-import { errorMessage } from "@/src/auth/errors";
+import { errorKey } from "@/src/auth/errors";
+import { useI18n } from "@/src/i18n/LanguageProvider";
 
 export type SubmitState = {
   pending: boolean;
@@ -14,6 +15,7 @@ export function useSubmit(): SubmitState {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<string | null>(null);
+  const { t } = useI18n();
 
   async function submit(action: () => Promise<void>, success?: string) {
     if (pending) return false;
@@ -25,7 +27,7 @@ export function useSubmit(): SubmitState {
       setDone(success ?? null);
       return true;
     } catch (failure) {
-      setError(errorMessage(failure));
+      setError(t.errors[errorKey(failure)]);
       return false;
     } finally {
       setPending(false);

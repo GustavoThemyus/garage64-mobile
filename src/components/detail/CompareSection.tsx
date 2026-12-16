@@ -11,6 +11,7 @@ import { ActionButton } from "@/src/components/ActionButton";
 import { CarPickerModal } from "@/src/components/detail/CarPickerModal";
 import { CompareBars } from "@/src/components/detail/CompareBars";
 import { useCars } from "@/src/data/CarsProvider";
+import { useI18n } from "@/src/i18n/LanguageProvider";
 import { compareCars } from "@/src/engine/compare";
 import { radius, spacing, typography } from "@/src/theme/tokens";
 import { useTheme } from "@/src/theme/useTheme";
@@ -19,6 +20,7 @@ import { Car } from "@/src/types/car";
 export function CompareSection({ car }: { car: Car }) {
   const theme = useTheme();
   const { getCar } = useCars();
+  const { t } = useI18n();
   const [expanded, setExpanded] = useState(false);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [rivalId, setRivalId] = useState<number | null>(null);
@@ -38,7 +40,7 @@ export function CompareSection({ car }: { car: Car }) {
   return (
     <Animated.View layout={LinearTransition.duration(220)} style={styles.root}>
       <ActionButton
-        label="Compare"
+        label={t.compare.button}
         variant="secondary"
         onPress={() => setExpanded((open) => !open)}
         icon={
@@ -67,7 +69,7 @@ export function CompareSection({ car }: { car: Car }) {
                   <Text
                     style={[styles.rivalLabel, { color: theme.textSecondary }]}
                   >
-                    Comparing with
+                    {t.compare.with}
                   </Text>
                   <Text
                     style={[styles.rivalName, { color: theme.textPrimary }]}
@@ -79,17 +81,16 @@ export function CompareSection({ car }: { car: Car }) {
                 <Pressable
                   onPress={() => setPickerOpen(true)}
                   accessibilityRole="button"
-                  accessibilityLabel="Change car"
+                  accessibilityLabel={t.compare.changeCar}
                 >
                   <Text style={[styles.change, { color: theme.accentText }]}>
-                    Change
+                    {t.compare.change}
                   </Text>
                 </Pressable>
               </View>
 
               <Text style={[styles.summary, { color: theme.textSecondary }]}>
-                {car.info.model} leads in {aWins}, {rival.info.model} leads in{" "}
-                {bWins}.
+                {t.compare.summary(car.info.model, aWins, rival.info.model, bWins)}
               </Text>
 
               <CompareBars
@@ -101,7 +102,7 @@ export function CompareSection({ car }: { car: Car }) {
             </>
           ) : (
             <ActionButton
-              label="Choose car"
+              label={t.compare.chooseCar}
               onPress={() => setPickerOpen(true)}
             />
           )}

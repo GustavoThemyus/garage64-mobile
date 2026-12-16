@@ -2,6 +2,7 @@ import { StyleSheet, Text, View } from "react-native";
 
 import type { PerformanceStat } from "@/src/data/formatters";
 import type { Delta } from "@/src/engine/delta";
+import { useI18n } from "@/src/i18n/LanguageProvider";
 import { radius, spacing, typography } from "@/src/theme/tokens";
 import { useTheme } from "@/src/theme/useTheme";
 
@@ -12,6 +13,7 @@ type StatTileProps = {
 
 export function StatTile({ stat, delta }: StatTileProps) {
   const theme = useTheme();
+  const { t } = useI18n();
 
   return (
     <View style={[styles.tile, { backgroundColor: theme.surface }]}>
@@ -37,7 +39,7 @@ export function StatTile({ stat, delta }: StatTileProps) {
             { color: delta.tone === "better" ? theme.positive : theme.negative },
           ]}
         >
-          {delta.text} vs factory
+          {t.configurator.versusFactory(delta.text)}
         </Text>
       ) : null}
     </View>

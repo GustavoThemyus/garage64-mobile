@@ -8,6 +8,7 @@ import { FilterControl } from "@/src/components/filters/FilterControl";
 import { buildCarFilterModel } from "@/src/components/filters/filterModels";
 import { useCars } from "@/src/data/CarsProvider";
 import { filterCars, FilterCriteria } from "@/src/data/filterCars";
+import { useI18n } from "@/src/i18n/LanguageProvider";
 import { spacing } from "@/src/theme/tokens";
 
 const EMPTY_FILTERS: FilterCriteria = {
@@ -21,6 +22,7 @@ const GRID_GAP = 15;
 export default function CatalogScreen() {
   const { cars, ready, error } = useCars();
   const { width } = useWindowDimensions();
+  const { t, language } = useI18n();
   const [filters, setFilters] = useState<FilterCriteria>(EMPTY_FILTERS);
 
   function toggleFilter(category: keyof FilterCriteria, value: string) {
@@ -46,10 +48,12 @@ export default function CatalogScreen() {
     onToggle: toggleFilter,
     onClear: clearFilters,
     resultCount: carsForShow.length,
+    t,
+    language,
   });
 
-  if (error) return <EmptyState title="Catalog unavailable" message={error} />;
-  if (!ready) return <EmptyState title="Loading catalog" />;
+  if (error) return <EmptyState title={t.catalog.unavailable} message={t.catalog.loadError} />;
+  if (!ready) return <EmptyState title={t.catalog.loading} />;
 
   // A lista precisa ser o primeiro filho da tela: só assim o iOS liga o título grande à rolagem.
   return (

@@ -1,36 +1,15 @@
-// Dados de Settings. Pra adicionar um link, inclua um item em LINKS.
+// Dados de Settings. Pra adicionar um link, inclua um item em LINKS e o rótulo em src/i18n.
 export const CREATOR = {
   name: "Gustavo Themyus",
-  // provisório
-  bio: "Garage64 is a learning project, made to learn React Native by building something real.",
 };
 
 export type ExternalLink = {
-  id: string;
-  label: string;
+  id: "github-profile" | "linkedin" | "github-repo";
   url: string;
 };
 
 export const LINKS: ExternalLink[] = [
-  {
-    id: "github-profile",
-    label: "GitHub profile",
-    url: "https://github.com/GustavoThemyus",
-  },
-  {
-    id: "linkedin",
-    label: "LinkedIn",
-    url: "https://www.linkedin.com/in/gustavothemyus/",
-  },
-  {
-    id: "github-repo",
-    label: "Garage64 source code",
-    url: "https://github.com/GustavoThemyus/garage64-mobile",
-  },
+  { id: "github-profile", url: "https://github.com/GustavoThemyus" },
+  { id: "linkedin", url: "https://www.linkedin.com/in/gustavothemyus/" },
+  { id: "github-repo", url: "https://github.com/GustavoThemyus/garage64-mobile" },
 ];
-
-export const PROJECT_DESCRIPTION =
-  "Garage64 is a catalog and build configurator for car enthusiasts: JDM, muscle, classics, track and street. Browse the catalog, open a full spec sheet, tune a build and watch the numbers change, then save it.";
-
-export const PROJECT_DISCLAIMER =
-  "Performance numbers are simulated by a simple model of my own, not real measurements.";

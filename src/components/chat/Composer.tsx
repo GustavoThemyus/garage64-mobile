@@ -1,6 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Pressable, StyleSheet, TextInput, View } from "react-native";
 
+import { useI18n } from "@/src/i18n/LanguageProvider";
 import { radius, spacing, typography } from "@/src/theme/tokens";
 import { useTheme } from "@/src/theme/useTheme";
 
@@ -13,6 +14,7 @@ type ComposerProps = {
 
 export function Composer({ value, onChange, onSend, disabled }: ComposerProps) {
   const theme = useTheme();
+  const { t } = useI18n();
   const canSend = value.trim().length > 0 && !disabled;
 
   return (
@@ -20,11 +22,11 @@ export function Composer({ value, onChange, onSend, disabled }: ComposerProps) {
       <TextInput
         value={value}
         onChangeText={onChange}
-        placeholder="Ask about cars, specs or builds"
+        placeholder={t.assistant.placeholder}
         placeholderTextColor={theme.textSecondary}
         multiline
         maxLength={500}
-        accessibilityLabel="Message"
+        accessibilityLabel={t.assistant.message}
         style={[
           styles.input,
           { backgroundColor: theme.surface, color: theme.textPrimary },
@@ -34,7 +36,7 @@ export function Composer({ value, onChange, onSend, disabled }: ComposerProps) {
         onPress={onSend}
         disabled={!canSend}
         accessibilityRole="button"
-        accessibilityLabel="Send message"
+        accessibilityLabel={t.assistant.send}
         style={[
           styles.send,
           { backgroundColor: canSend ? theme.accent : theme.surfaceElevated },

@@ -3,6 +3,7 @@ import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 import { PressHighlight } from "@/src/components/PressHighlight";
 import { SurfaceCard } from "@/src/components/SurfaceCard";
 import { usePressHighlight } from "@/src/components/usePressHighlight";
+import { useI18n } from "@/src/i18n/LanguageProvider";
 import { radius, spacing, typography } from "@/src/theme/tokens";
 import { useTheme } from "@/src/theme/useTheme";
 import { Build } from "@/src/types/build";
@@ -25,6 +26,7 @@ export function BuildCard({
   onDelete,
 }: BuildCardProps) {
   const theme = useTheme();
+  const { t } = useI18n();
   const { progress, onPressIn, onPressOut } = usePressHighlight();
   const { computed, warnings } = build;
   const compatible = warnings.length === 0;
@@ -45,7 +47,7 @@ export function BuildCard({
         onPressIn={onPressIn}
         onPressOut={onPressOut}
         accessibilityRole="button"
-        accessibilityLabel={`Edit build ${build.name}`}
+        accessibilityLabel={t.builds.editLabel(build.name)}
       >
         <SurfaceCard contentStyle={styles.card}>
           <View style={styles.top}>
@@ -69,7 +71,7 @@ export function BuildCard({
                 style={[styles.base, { color: theme.textSecondary }]}
                 numberOfLines={1}
               >
-                {car ? `${car.info.model} · ${car.info.year}` : "Car no longer in the catalog"}
+                {car ? `${car.info.model} · ${car.info.year}` : t.builds.missingCar}
               </Text>
               <View style={styles.badgeRow}>
                 <Ionicons
@@ -79,10 +81,8 @@ export function BuildCard({
                 />
                 <Text style={[styles.badge, { color: tone }]}>
                   {compatible
-                    ? "Compatible"
-                    : warnings.length === 1
-                      ? "1 warning"
-                      : `${warnings.length} warnings`}
+                    ? t.builds.compatible
+                    : t.builds.warningCount(warnings.length)}
                 </Text>
               </View>
             </View>
@@ -92,7 +92,7 @@ export function BuildCard({
                 onPress={onRename}
                 hitSlop={8}
                 accessibilityRole="button"
-                accessibilityLabel={`Rename ${build.name}`}
+                accessibilityLabel={t.builds.renameLabel(build.name)}
               >
                 <Ionicons name="pencil" size={18} color={theme.textSecondary} />
               </Pressable>
@@ -100,7 +100,7 @@ export function BuildCard({
                 onPress={onDelete}
                 hitSlop={8}
                 accessibilityRole="button"
-                accessibilityLabel={`Delete ${build.name}`}
+                accessibilityLabel={t.builds.deleteLabel(build.name)}
               >
                 <Ionicons name="trash-outline" size={18} color={theme.negative} />
               </Pressable>
