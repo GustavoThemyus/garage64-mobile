@@ -2,12 +2,12 @@ import { Image } from "expo-image";
 import { useState } from "react";
 import { ImageStyle, StyleProp } from "react-native";
 
-import { smallImageUrl } from "@/src/data/imageUrl";
+import { imageUrl } from "@/src/data/imageUrl";
 import { useTheme } from "@/src/theme/useTheme";
 
 type CarImageProps = {
   url: string;
-  // a foto grande do detalhe usa a original
+  // destaque do detalhe: versão maior, com a do card (já em cache) enquanto ela chega
   full?: boolean;
   style: StyleProp<ImageStyle>;
 };
@@ -17,13 +17,15 @@ export function CarImage({ url, full = false, style }: CarImageProps) {
   const theme = useTheme();
   const [failed, setFailed] = useState(false);
   // se a versão menor sumir do site, a original ainda serve
-  const source = full || failed ? url : smallImageUrl(url);
+  const source = failed ? url : imageUrl(url, full ? "large" : "small");
 
   return (
     <Image
       source={source}
       style={[{ backgroundColor: theme.surfaceElevated }, style]}
       contentFit="cover"
+      placeholder={full ? imageUrl(url, "small") : undefined}
+      placeholderContentFit="cover"
       cachePolicy="memory-disk"
       recyclingKey={url}
       onError={() => setFailed(true)}
