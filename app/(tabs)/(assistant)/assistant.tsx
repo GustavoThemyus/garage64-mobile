@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   FlatList,
+  Keyboard,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -9,11 +10,14 @@ import {
   Text,
   View,
 } from "react-native";
+import Animated from "react-native-reanimated";
 
 import { useAuth } from "@/src/auth/AuthProvider";
 import { Composer } from "@/src/components/chat/Composer";
 import { MessageBubble } from "@/src/components/chat/MessageBubble";
+import { useTabEnter } from "@/src/components/motion/useTabEnter";
 import { useI18n } from "@/src/i18n/LanguageProvider";
+import { useTabBarSpace } from "@/src/components/TabBar";
 import { assistantService } from "@/src/services";
 import {
   AssistantUnavailableError,
@@ -28,6 +32,20 @@ const newId = () => `m${(nextId += 1)}`;
 export default function AssistantScreen() {
   const theme = useTheme();
   const { t } = useI18n();
+  const enter = useTabEnter("(assistant)");
+  const barSpace = useTabBarSpace();
+  const [keyboardOpen, setKeyboardOpen] = useState(false);
+
+  // com o teclado aberto a barra fica atrás dele, e o campo encosta no teclado
+  useEffect(() => {
+    const ios = Platform.OS === "ios";
+    const show = Keyboard.addListener(ios ? "keyboardWillShow" : "keyboardDidShow", () => setKeyboardOpen(true));
+    const hide = Keyboard.addListener(ios ? "keyboardWillHide" : "keyboardDidHide", () => setKeyboardOpen(false));
+    return () => {
+      show.remove();
+      hide.remove();
+    };
+  }, []);
   const listRef = useRef<FlatList<ChatMessage>>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState("");
@@ -75,9 +93,10 @@ export default function AssistantScreen() {
   }
 
   return (
+    <Animated.View style={[styles.container, { backgroundColor: theme.background }, enter]}>
     <KeyboardAvoidingView
       behavior={Platform.OS === "ios" ? "padding" : undefined}
-      style={[styles.container, { backgroundColor: theme.background }]}
+      style={[styles.container, { paddingBottom: keyboardOpen ? 0 : barSpace }]}
     >
       <FlatList
         ref={listRef}
@@ -135,6 +154,7 @@ export default function AssistantScreen() {
         disabled={pending}
       />
     </KeyboardAvoidingView>
+    </Animated.View>
   );
 }
 

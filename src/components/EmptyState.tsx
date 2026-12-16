@@ -1,4 +1,5 @@
-import { StyleSheet, Text, View } from "react-native";
+import { StyleProp, StyleSheet, Text, ViewStyle } from "react-native";
+import Animated, { AnimatedStyle } from "react-native-reanimated";
 
 import { spacing, typography } from "@/src/theme/tokens";
 import { useTheme } from "@/src/theme/useTheme";
@@ -6,20 +7,21 @@ import { useTheme } from "@/src/theme/useTheme";
 type EmptyStateProps = {
   title: string;
   message?: string;
+  style?: AnimatedStyle<StyleProp<ViewStyle>>;
 };
 
-export function EmptyState({ title, message }: EmptyStateProps) {
+export function EmptyState({ title, message, style }: EmptyStateProps) {
   const theme = useTheme();
 
   return (
-    <View style={[styles.container, { backgroundColor: theme.background }]}>
+    <Animated.View style={[styles.container, { backgroundColor: theme.background }, style]}>
       <Text style={[styles.title, { color: theme.textPrimary }]}>{title}</Text>
       {message ? (
         <Text style={[styles.message, { color: theme.textSecondary }]}>
           {message}
         </Text>
       ) : null}
-    </View>
+    </Animated.View>
   );
 }
 

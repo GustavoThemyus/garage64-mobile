@@ -1,6 +1,7 @@
 import { router } from "expo-router";
 import { useMemo, useState } from "react";
-import { FlatList, StyleSheet } from "react-native";
+import { StyleSheet } from "react-native";
+import Animated from "react-native-reanimated";
 
 import { BuildCard } from "@/src/components/BuildCard";
 import { EmptyState } from "@/src/components/EmptyState";
@@ -13,7 +14,10 @@ import {
   EMPTY_BUILD_FILTERS,
   filterBuilds,
 } from "@/src/engine/filterBuilds";
+import { TabList } from "@/src/components/motion/TabList";
+import { useTabEnter } from "@/src/components/motion/useTabEnter";
 import { useI18n } from "@/src/i18n/LanguageProvider";
+import { useTabBarPadding } from "@/src/components/TabBar";
 import { useBuilds } from "@/src/storage/BuildsProvider";
 import { spacing } from "@/src/theme/tokens";
 import { Build } from "@/src/types/build";
@@ -25,6 +29,8 @@ export default function BuildsScreen() {
   const [criteria, setCriteria] = useState<BuildFilterCriteria>(EMPTY_BUILD_FILTERS);
   const [renaming, setRenaming] = useState<Build | null>(null);
   const { t, language } = useI18n();
+  const enter = useTabEnter("(builds)");
+  const barPadding = useTabBarPadding();
 
   const sorted = useMemo(
     () => [...builds].sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
@@ -62,6 +68,7 @@ export default function BuildsScreen() {
   if (builds.length === 0) {
     return (
       <EmptyState
+        style={enter}
         title={t.builds.emptyTitle}
         message={t.builds.emptyMessage}
       />
@@ -73,30 +80,36 @@ export default function BuildsScreen() {
     <>
       {visible.length === 0 ? (
         <EmptyState
+          style={enter}
           title={t.builds.noMatchTitle}
           message={t.builds.noMatchMessage}
         />
       ) : (
-        <FlatList
-          data={visible}
-          keyExtractor={(build) => build.id}
-          contentInsetAdjustmentBehavior="automatic"
-          contentContainerStyle={styles.list}
-          renderItem={({ item }) => (
-            <BuildCard
-              build={item}
-              car={getCar(item.carId)}
-              onPress={() =>
-                router.push({
-                  pathname: "/configurator",
-                  params: { buildId: item.id },
-                })
-              }
-              onRename={() => setRenaming(item)}
-              onDelete={() => handleDelete(item)}
+        <TabList tab="(builds)">
+          {(style) => (
+            <Animated.FlatList
+              style={style}
+              data={visible}
+              keyExtractor={(build) => build.id}
+              contentInsetAdjustmentBehavior="automatic"
+              contentContainerStyle={[styles.list, { paddingBottom: barPadding }]}
+              renderItem={({ item }) => (
+                <BuildCard
+                  build={item}
+                  car={getCar(item.carId)}
+                  onPress={() =>
+                    router.push({
+                      pathname: "/configurator",
+                      params: { buildId: item.id },
+                    })
+                  }
+                  onRename={() => setRenaming(item)}
+                  onDelete={() => handleDelete(item)}
+                />
+              )}
             />
           )}
-        />
+        </TabList>
       )}
 
       <FilterControl model={filterModel} />

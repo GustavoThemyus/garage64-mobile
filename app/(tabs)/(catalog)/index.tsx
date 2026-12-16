@@ -1,6 +1,7 @@
 import { router } from "expo-router";
 import { useState } from "react";
-import { FlatList, StyleSheet, useWindowDimensions } from "react-native";
+import { StyleSheet, useWindowDimensions } from "react-native";
+import Animated from "react-native-reanimated";
 
 import CarCard from "@/src/components/CarCard";
 import { EmptyState } from "@/src/components/EmptyState";
@@ -8,7 +9,9 @@ import { FilterControl } from "@/src/components/filters/FilterControl";
 import { buildCarFilterModel } from "@/src/components/filters/filterModels";
 import { useCars } from "@/src/data/CarsProvider";
 import { filterCars, FilterCriteria } from "@/src/data/filterCars";
+import { TabList } from "@/src/components/motion/TabList";
 import { useI18n } from "@/src/i18n/LanguageProvider";
+import { useTabBarPadding } from "@/src/components/TabBar";
 import { spacing } from "@/src/theme/tokens";
 
 const EMPTY_FILTERS: FilterCriteria = {
@@ -23,6 +26,7 @@ export default function CatalogScreen() {
   const { cars, ready, error } = useCars();
   const { width } = useWindowDimensions();
   const { t, language } = useI18n();
+  const barPadding = useTabBarPadding();
   const [filters, setFilters] = useState<FilterCriteria>(EMPTY_FILTERS);
 
   function toggleFilter(category: keyof FilterCriteria, value: string) {
@@ -58,27 +62,32 @@ export default function CatalogScreen() {
   // A lista precisa ser o primeiro filho da tela: só assim o iOS liga o título grande à rolagem.
   return (
     <>
-      <FlatList
-        data={carsForShow}
-        numColumns={columns}
-        key={columns}
-        contentInsetAdjustmentBehavior="automatic"
-        contentContainerStyle={styles.listContent}
-        columnWrapperStyle={styles.row}
-        keyExtractor={(item) => item.info.id.toString()}
-        renderItem={({ item }) => (
-          <CarCard
-            car={item}
-            cardWidth={cardWidth}
-            onPress={() =>
-              router.push({
-                pathname: "/carDetails",
-                params: { carId: item.info.id },
-              })
-            }
+      <TabList tab="(catalog)">
+        {(style) => (
+          <Animated.FlatList
+            style={style}
+            data={carsForShow}
+            numColumns={columns}
+            key={columns}
+            contentInsetAdjustmentBehavior="automatic"
+            contentContainerStyle={[styles.listContent, { paddingBottom: barPadding }]}
+            columnWrapperStyle={styles.row}
+            keyExtractor={(item) => item.info.id.toString()}
+            renderItem={({ item }) => (
+              <CarCard
+                car={item}
+                cardWidth={cardWidth}
+                onPress={() =>
+                  router.push({
+                    pathname: "/carDetails",
+                    params: { carId: item.info.id },
+                  })
+                }
+              />
+            )}
           />
         )}
-      />
+      </TabList>
 
       <FilterControl model={filterModel} />
     </>

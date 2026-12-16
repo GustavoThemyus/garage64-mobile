@@ -1,12 +1,15 @@
 import Constants from "expo-constants";
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
+import Animated from "react-native-reanimated";
 
 import { InfoRow } from "@/src/components/detail/InfoRow";
 import { SectionCard } from "@/src/components/detail/SectionCard";
 import { LinkRow } from "@/src/components/LinkRow";
 import { OptionCardGroup } from "@/src/components/OptionCardGroup";
 import { SegmentedControl } from "@/src/components/SegmentedControl";
+import { useTabBarPadding } from "@/src/components/TabBar";
 import { CREATOR, LINKS } from "@/src/data/creator";
+import { useTabEnter } from "@/src/components/motion/useTabEnter";
 import { useI18n } from "@/src/i18n/LanguageProvider";
 import { Language } from "@/src/i18n/language";
 import { ThemePreference } from "@/src/theme/ThemeProvider";
@@ -24,13 +27,15 @@ export default function SettingsScreen() {
   const theme = useTheme();
   const { preference, setPreference } = useThemeController();
   const { t, language, setLanguage } = useI18n();
+  const enter = useTabEnter("(settings)");
+  const barPadding = useTabBarPadding();
   const version = Constants.expoConfig?.version ?? "1.0.0";
 
   return (
-    <ScrollView
-      style={{ backgroundColor: theme.background }}
+    <Animated.ScrollView
+      style={[{ backgroundColor: theme.background }, enter]}
       contentInsetAdjustmentBehavior="automatic"
-      contentContainerStyle={styles.content}
+      contentContainerStyle={[styles.content, { paddingBottom: barPadding + spacing.lg }]}
     >
       <SectionCard title={t.settings.language}>
         <View style={styles.control}>
@@ -74,7 +79,7 @@ export default function SettingsScreen() {
           />
         ))}
       </SectionCard>
-    </ScrollView>
+    </Animated.ScrollView>
   );
 }
 
