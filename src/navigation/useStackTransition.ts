@@ -1,5 +1,5 @@
 import type { StackCardStyleInterpolator, StackNavigationOptions } from "expo-router/js-stack";
-import { Easing } from "react-native";
+import { Easing, Platform } from "react-native";
 import { useReducedMotion } from "react-native-reanimated";
 
 import { motion } from "@/src/theme/motion";
@@ -39,11 +39,13 @@ export function useStackTransition(): StackNavigationOptions {
     transitionSpec: { open: spec, close: spec },
     gestureEnabled: false,
     headerMode: "screen",
+    detachPreviousScreen: false,
     headerBackButtonDisplayMode: "minimal",
     cardOverlayEnabled: false,
     cardShadowEnabled: false,
     cardStyle: {
       ...fitToWindow,
+      ...(Platform.OS === "web" && ({ willChange: "transform" } as object)),
       backgroundColor: theme.background,
       boxShadow: `-8px 0px 24px ${theme.edgeShadow}`,
     },
