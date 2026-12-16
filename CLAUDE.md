@@ -60,7 +60,7 @@ O que **não** existe neste repositório:
 
 ## Arquitetura
 
-O comportamento do app está especificado em `docs/spec.md`, em português. O plano de deploy e do backend está em `docs/deploy.md`.
+O comportamento do app está especificado em `docs/spec.md`, em português. O plano de deploy e do backend está em `docs/deploy.md`. As capturas do README ficam em `docs/screenshots/` (versão web, 390×844, inglês, tema escuro); refaça quando a interface mudar.
 
 **Roteamento.** `expo-router` 58, baseado em arquivo, com rotas tipadas.
 

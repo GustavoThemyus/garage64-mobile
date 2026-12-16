@@ -8,6 +8,30 @@ Built with React Native and Expo, in TypeScript.
 
 ---
 
+## Screenshots
+
+The web version at phone size, dark theme, in English. On iOS the app uses the system tab bar, menus, sheets and switches instead (see [Web or Expo Go](#web-or-expo-go)). The car photos come from third party sources.
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/catalog.jpg" width="240" alt="Catalog screen"><br><sub>Catalog</sub></td>
+    <td align="center"><img src="docs/screenshots/filters.jpg" width="240" alt="Filters screen"><br><sub>Filters</sub></td>
+    <td align="center"><img src="docs/screenshots/car-detail.jpg" width="240" alt="Car detail screen"><br><sub>Car detail</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/compare.jpg" width="240" alt="Compare screen"><br><sub>Compare</sub></td>
+    <td align="center"><img src="docs/screenshots/configurator.jpg" width="240" alt="Build configurator screen"><br><sub>Build configurator</sub></td>
+    <td align="center"><img src="docs/screenshots/builds.jpg" width="240" alt="Saved builds screen"><br><sub>Saved builds</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/assistant.jpg" width="240" alt="Assistant screen"><br><sub>Assistant</sub></td>
+    <td align="center"><img src="docs/screenshots/settings.jpg" width="240" alt="Settings screen"><br><sub>Settings</sub></td>
+    <td align="center"><img src="docs/screenshots/account.jpg" width="240" alt="Account screen"><br><sub>Account</sub></td>
+  </tr>
+</table>
+
+---
+
 ## Why this project exists
 
 Two goals. Learning comes first.
@@ -92,7 +116,7 @@ api/ server/               the assistant function (Vercel) and its logic
 supabase/                  SQL migrations and the generated catalog seed
 scripts/                   the checks (verify-engine) and the seed generator
 public/                    web manifest and icons, copied into the web build
-docs/                      spec (Portuguese) and deployment plan
+docs/                      spec (Portuguese), deployment plan and the README screenshots
 app.json eas.json          Expo and EAS Build configuration (Android APK profile)
 vercel.json .env.example   web hosting and environment variables
 ```
