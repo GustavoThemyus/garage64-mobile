@@ -1,8 +1,7 @@
 import { ReactNode } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import Animated, { FadeIn, FadeOut } from "react-native-reanimated";
 
-import { GlassSurface } from "@/src/components/GlassSurface";
+import { BottomSheet } from "@/src/components/BottomSheet";
 import { useI18n } from "@/src/i18n/LanguageProvider";
 import { radius, spacing, typography } from "@/src/theme/tokens";
 import { useTheme } from "@/src/theme/useTheme";
@@ -27,22 +26,8 @@ export function FilterPanel({
   const theme = useTheme();
   const { t } = useI18n();
 
-  if (!isOpen) return null;
-
   return (
-    <>
-      <Pressable
-        style={styles.backdrop}
-        onPress={onClose}
-        accessibilityLabel={t.filters.close}
-      />
-
-      <Animated.View
-        entering={FadeIn.duration(160)}
-        exiting={FadeOut.duration(120)}
-        style={[styles.shadow, { shadowColor: theme.shadow }]}
-      >
-        <GlassSurface style={styles.panel}>
+    <BottomSheet visible={isOpen} onClose={onClose}>
           <ScrollView
             style={styles.scroll}
             contentContainerStyle={styles.scrollContent}
@@ -74,45 +59,17 @@ export function FilterPanel({
               </Text>
             </Pressable>
           </View>
-        </GlassSurface>
-      </Animated.View>
-    </>
+    </BottomSheet>
   );
 }
 
 const styles = StyleSheet.create({
-  backdrop: {
-    ...StyleSheet.absoluteFill,
-    zIndex: 90,
-  },
-  shadow: {
-    position: "absolute",
-    top: spacing.sm,
-    right: spacing.lg,
-    width: 300,
-    maxWidth: "92%",
-    maxHeight: "78%",
-    zIndex: 100,
-    borderRadius: radius.lg,
-    borderCurve: "continuous",
-    shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.3,
-    shadowRadius: 20,
-    elevation: 12,
-  },
-  panel: {
-    borderRadius: radius.lg,
-    borderCurve: "continuous",
-    overflow: "hidden",
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.xs,
-    paddingBottom: spacing.md,
-    flexShrink: 1,
-  },
   scroll: {
     flexGrow: 0,
+    flexShrink: 1,
   },
   scrollContent: {
+    padding: spacing.lg,
     paddingBottom: spacing.sm,
   },
   footer: {
@@ -120,6 +77,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     gap: spacing.md,
+    paddingHorizontal: spacing.lg,
     paddingTop: spacing.sm,
   },
   clearText: {
@@ -132,6 +90,5 @@ const styles = StyleSheet.create({
   },
   doneText: {
     ...typography.headline,
-    fontSize: 17,
   },
 });

@@ -2,13 +2,13 @@ import { Ionicons } from "@expo/vector-icons";
 import {
   FlatList,
   Image,
-  Modal,
   Pressable,
   StyleSheet,
   Text,
   View,
 } from "react-native";
 
+import { BottomSheet } from "@/src/components/BottomSheet";
 import { useCars } from "@/src/data/CarsProvider";
 import { useI18n } from "@/src/i18n/LanguageProvider";
 import { radius, spacing, typography } from "@/src/theme/tokens";
@@ -36,13 +36,7 @@ export function CarPickerModal({
   const cars = allCars.filter((car) => car.info.id !== excludeCarId);
 
   return (
-    <Modal
-      visible={visible}
-      animationType="slide"
-      presentationStyle="pageSheet"
-      onRequestClose={onClose}
-    >
-      <View style={[styles.sheet, { backgroundColor: theme.background }]}>
+    <BottomSheet visible={visible} onClose={onClose}>
         <View style={styles.header}>
           <Text style={[styles.title, { color: theme.textPrimary }]}>
             {t.compare.pickerTitle}
@@ -59,6 +53,7 @@ export function CarPickerModal({
         </View>
 
         <FlatList
+          style={styles.scroll}
           data={cars}
           keyExtractor={(car) => String(car.info.id)}
           contentContainerStyle={styles.list}
@@ -100,14 +95,14 @@ export function CarPickerModal({
             );
           }}
         />
-      </View>
-    </Modal>
+    </BottomSheet>
   );
 }
 
 const styles = StyleSheet.create({
-  sheet: {
-    flex: 1,
+  scroll: {
+    flexGrow: 0,
+    flexShrink: 1,
   },
   header: {
     flexDirection: "row",
@@ -124,7 +119,7 @@ const styles = StyleSheet.create({
   },
   list: {
     paddingHorizontal: spacing.lg,
-    paddingBottom: spacing.xxl,
+    paddingBottom: spacing.lg,
     gap: spacing.sm,
   },
   row: {

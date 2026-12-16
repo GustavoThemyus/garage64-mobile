@@ -1,9 +1,11 @@
-import { router, Stack } from "expo-router";
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text } from "react-native";
+import { router } from "expo-router";
+import { useState } from "react";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
 import { useAuth } from "@/src/auth/AuthProvider";
 import { GuestForm } from "@/src/components/account/GuestForm";
 import { ProfileForm } from "@/src/components/account/ProfileForm";
+import { BottomSheet } from "@/src/components/BottomSheet";
 import { EmptyState } from "@/src/components/EmptyState";
 import { useI18n } from "@/src/i18n/LanguageProvider";
 import { spacing, typography } from "@/src/theme/tokens";
@@ -19,63 +21,68 @@ export default function AccountScreen() {
   const theme = useTheme();
   const { status, account } = useAuth();
   const { t } = useI18n();
+  const [open, setOpen] = useState(true);
 
   return (
-    <>
-      <Stack.Screen
-        options={{
-          headerRight: () => (
-            <Pressable onPress={close} hitSlop={8} accessibilityRole="button" style={styles.done}>
-              <Text style={[styles.doneLabel, { color: theme.accentText }]}>{t.common.done}</Text>
-            </Pressable>
-          ),
-        }}
-      />
+    <BottomSheet inline visible={open} onClose={() => setOpen(false)} onClosed={close}>
+      <View style={styles.header}>
+        <Text style={[styles.title, { color: theme.textPrimary }]}>{t.screens.account}</Text>
+        <Pressable onPress={() => setOpen(false)} hitSlop={8} accessibilityRole="button">
+          <Text style={[styles.done, { color: theme.accentText }]}>{t.common.done}</Text>
+        </Pressable>
+      </View>
       {status === "unavailable" ? (
-        <EmptyState
-          title={t.account.unavailableTitle}
-          message={t.account.unavailableMessage}
-        />
+        <View style={styles.empty}>
+          <EmptyState
+            title={t.account.unavailableTitle}
+            message={t.account.unavailableMessage}
+          />
+        </View>
       ) : status === "loading" ? (
-        <EmptyState title={t.account.loading} />
+        <View style={styles.empty}>
+          <EmptyState title={t.account.loading} />
+        </View>
       ) : (
-        <KeyboardAvoidingView
-          behavior={Platform.OS === "ios" ? "padding" : undefined}
-          style={[styles.container, { backgroundColor: theme.background }]}
+        <ScrollView
+          style={styles.scroll}
+          contentContainerStyle={styles.content}
+          keyboardShouldPersistTaps="handled"
         >
-          <ScrollView
-            contentContainerStyle={styles.content}
-            keyboardShouldPersistTaps="handled"
-            contentInsetAdjustmentBehavior="automatic"
-          >
-            {status === "member" && account ? (
-              // a chave refaz os campos quando a conta muda
-              <ProfileForm key={account.id} account={account} />
-            ) : (
-              <GuestForm />
-            )}
-          </ScrollView>
-        </KeyboardAvoidingView>
+          {status === "member" && account ? (
+            // a chave refaz os campos quando a conta muda
+            <ProfileForm key={account.id} account={account} />
+          ) : (
+            <GuestForm />
+          )}
+        </ScrollView>
       )}
-    </>
+    </BottomSheet>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-  content: {
-    width: "100%",
-    maxWidth: 560,
-    alignSelf: "center",
+  header: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
     padding: spacing.lg,
-    paddingBottom: spacing.xxl,
+  },
+  title: {
+    ...typography.headline,
+    fontSize: 22,
   },
   done: {
-    paddingHorizontal: spacing.sm,
-  },
-  doneLabel: {
     ...typography.headline,
+  },
+  empty: {
+    height: 240,
+  },
+  scroll: {
+    flexGrow: 0,
+    flexShrink: 1,
+  },
+  content: {
+    paddingHorizontal: spacing.lg,
+    paddingBottom: spacing.xxl,
   },
 });

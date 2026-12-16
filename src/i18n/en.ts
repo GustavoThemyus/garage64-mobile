@@ -16,6 +16,7 @@ export const en = {
     save: "Save",
     delete: "Delete",
     done: "Done",
+    close: "Close",
     wait: "Please wait",
   },
   fields: {

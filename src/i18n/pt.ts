@@ -17,6 +17,7 @@ export const pt: Strings = {
     save: "Salvar",
     delete: "Excluir",
     done: "OK",
+    close: "Fechar",
     wait: "Aguarde",
   },
   fields: {

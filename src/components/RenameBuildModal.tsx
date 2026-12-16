@@ -1,8 +1,5 @@
 import { useEffect, useState } from "react";
 import {
-  KeyboardAvoidingView,
-  Modal,
-  Platform,
   Pressable,
   StyleSheet,
   Text,
@@ -10,6 +7,7 @@ import {
   View,
 } from "react-native";
 
+import { BottomSheet } from "@/src/components/BottomSheet";
 import { useI18n } from "@/src/i18n/LanguageProvider";
 import { radius, spacing, typography } from "@/src/theme/tokens";
 import { useTheme } from "@/src/theme/useTheme";
@@ -39,13 +37,8 @@ export function RenameBuildModal({
   const canSave = name.trim().length > 0;
 
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-      <KeyboardAvoidingView
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
-        style={[styles.overlay, { backgroundColor: theme.scrim }]}
-      >
-        <Pressable style={StyleSheet.absoluteFill} onPress={onClose} />
-        <View style={[styles.card, { backgroundColor: theme.surface }]}>
+    <BottomSheet visible={visible} onClose={onClose}>
+        <View style={styles.card}>
           <Text style={[styles.title, { color: theme.textPrimary }]}>
             {t.builds.renameTitle}
           </Text>
@@ -80,24 +73,14 @@ export function RenameBuildModal({
             </Pressable>
           </View>
         </View>
-      </KeyboardAvoidingView>
-    </Modal>
+    </BottomSheet>
   );
 }
 
 const styles = StyleSheet.create({
-  overlay: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    padding: spacing.xl,
-  },
   card: {
-    width: "100%",
-    maxWidth: 380,
-    borderRadius: radius.lg,
-    borderCurve: "continuous",
-    padding: spacing.lg,
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.lg,
     gap: spacing.lg,
   },
   title: {
