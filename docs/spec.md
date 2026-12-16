@@ -13,7 +13,7 @@ O usuário navega por um catálogo, abre a ficha completa de um carro, monta bui
 
 **Objetivo duplo:** peça de portfólio + aprendizado prático de React Native/Expo.
 
-**Idioma da interface:** inglês (100%). Sem exceção — labels, mensagens de erro, textos de estado vazio, tudo.
+**Idiomas da interface:** português e inglês, escolhidos em Settings. Vale pra labels, mensagens de erro, estados vazios e textos dos carros. Marcas, modelos, nomes de motor e de jogos ficam como são. Na primeira abertura o app usa português se o aparelho estiver em português, e inglês no resto. Os nomes de tela e de campo citados neste documento são os em inglês.
 
 ---
 
@@ -240,7 +240,7 @@ Chatbot que tira dúvidas do usuário sobre o mundo automotivo, usando a API gra
 
 - Para quem tem conta, chama a pessoa pelo primeiro nome (se o nome tiver várias palavras, só a primeira) quando for natural, não em toda resposta.
 - Responde sobre todo o universo automotivo (veículos, specs, história, marcas, mecânica, manutenção, preparação, corridas, mercado, frota, leis de trânsito, cultura, jogos, filmes e miniaturas) e recusa o que não tem relação com veículos.
-- Texto puro, no idioma da última mensagem do usuário (a interface continua em inglês). Recebe o catálogo do app como contexto e diz quando não sabe.
+- Texto puro, no idioma da última mensagem do usuário (o idioma escolhido no app não força o da resposta). Recebe o catálogo do app como contexto e diz quando não sabe.
 - Não consulta a internet. Em números que mudam com o tempo, informa o ano de referência, trata como aproximado e avisa que pode estar desatualizado.
 - Limite de 30 perguntas por usuário e 500 no total por dia. Mensagens de até 2000 caracteres.
 - A tela vazia avisa que as respostas vêm do Google Gemini, podem ser revisadas pelo Google, que o primeiro nome de quem tem conta também é enviado e que não se deve enviar dados pessoais.
@@ -253,7 +253,8 @@ O contrato da API está em `docs/deploy.md`, seção 5.
 
 ## 8. Tab: Settings
 
-- **Theme** — System, Light ou Dark. System segue o aparelho; Light e Dark forçam o esquema. A escolha é salva no aparelho. No iOS o seletor é o controle segmentado nativo do sistema (Liquid Glass no iOS 26); no Android e na web é uma versão em JS
+- **Language** — seletor PT / EN. A escolha é salva no aparelho.
+- **Theme** — três cartões com título e explicação, o escolhido marcado: Automatic (segue o aparelho), Light e Dark (forçam o esquema). A escolha é salva no aparelho.
 - **About the project** — descrição do Garage64
 - **About the creator** — perfil do autor
 - **Links** — perfil no GitHub, perfil no LinkedIn e código-fonte

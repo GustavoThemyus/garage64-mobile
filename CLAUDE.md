@@ -9,7 +9,8 @@ Vale pra toda sessão, sem exceção, mesmo que a instrução não seja repetida
 
 ## Convenções do projeto
 
-- **Idioma do código e da interface:** inglês, 100%. Nomes de variável, função, componente, arquivo, label, mensagem — tudo em inglês.
+- **Idioma do código:** inglês, 100%. Nomes de variável, função, componente, arquivo e chave de texto.
+- **Idioma da interface:** português e inglês. Nenhum texto de tela direto no componente: tudo sai de `src/i18n/` (`en.ts` é a referência e `pt.ts` tem as mesmas chaves).
 - **Idioma da conversa comigo e dos comentários de código:** português.
 - **Commits:** Conventional Commits (`feat`, `fix`, `docs`, `refactor`, `chore`). Um commit faz uma coisa só.
 - **Branches:** GitHub Flow. `main` + branches temporárias no padrão `tipo/descricao-curta`.
@@ -44,7 +45,7 @@ Regras que não mudam: autor dos commits é o do `git config` do usuário e nunc
 | `npx tsc --noEmit`                                | Checagem de tipos                                               |
 | `npx expo-doctor`                                 | Confere configuração e versões do projeto (20 checagens)        |
 | `npm run seed:sql`                                | Regenera `supabase/seed.sql` a partir do mock                   |
-| `npm run verify:engine`                           | Verifica motor, filtros, storage, repositórios e serviço do Assistant contra os 14 carros do mock (482 checagens) |
+| `npm run verify:engine`                           | Verifica motor, filtros, storage, repositórios e serviço do Assistant contra os 14 carros do mock (488 checagens) |
 
 Precisa de **Node 22.13 ou mais novo** (`.nvmrc` e `engines` pedem 22.x).
 
@@ -63,7 +64,7 @@ O comportamento do app está especificado em `docs/spec.md`, em português. O pl
 
 **Roteamento.** `expo-router` 58, baseado em arquivo, com rotas tipadas.
 
-- `app/_layout.tsx` é a raiz. Monta os providers nesta ordem: `AppThemeProvider`, `AuthProvider`, `CarsProvider`, `BuildsProvider` (com o `sessionKey` da conta), com os repositórios de `src/data/repositories.ts`. Declara opções das telas `(tabs)`, `carDetails` e `account` (modal). `unstable_settings.anchor` mantém `(tabs)` como base da pilha.
+- `app/_layout.tsx` é a raiz. Monta os providers nesta ordem: `AppThemeProvider`, `LanguageProvider`, `AuthProvider`, `CarsProvider`, `BuildsProvider` (com o `sessionKey` da conta), com os repositórios de `src/data/repositories.ts`. Declara opções das telas `(tabs)`, `carDetails` e `account` (modal). `unstable_settings.anchor` mantém `(tabs)` como base da pilha.
 - `app/(tabs)/_layout.tsx` usa `NativeTabs`: no iOS 26+ é a barra flutuante de vidro do sistema (forma e cápsula não são configuráveis). `_layout.web.tsx` é a barra clássica da web, porque o `NativeTabs` cai num fallback simples ali.
 - Cada tab é um grupo com **o próprio `Stack`**, que é quem dá o header: `(catalog)`, `(builds)`, `(assistant)`, `(settings)`. As opções comuns (título grande, cores) vêm de `src/navigation/useTabStackOptions.ts`.
 - Pra o título grande colapsar ao rolar, e pro sistema desenhar o desfoque sob o header, **a lista da tela precisa ser o primeiro filho da tela** (um Fragment, não uma `View` embrulhando). Foi a causa do título sobreposto no Catalog.
@@ -71,19 +72,25 @@ O comportamento do app está especificado em `docs/spec.md`, em português. O pl
 - `app/carDetails.tsx` e `app/configurator.tsx` ficam na raiz do Stack e cobrem a tab bar. O configurator recebe `carId` (nova build) ou `buildId` (editar).
 - Na web o app é uma página única (`web.output: "single"`) e o HTML base é `public/index.html`.
 
+**Idiomas.** `src/i18n/`.
+
+- `useI18n()` devolve `t` (textos da interface), `ct` (tradução de texto do catálogo), `language` e `setLanguage`. A escolha fica no AsyncStorage (`garage64:language`); na primeira abertura vale o idioma do aparelho (português ou, no resto, inglês).
+- O dado do carro **continua em inglês**, porque o motor e os filtros comparam esses valores. A tradução acontece só na hora de mostrar, pelo mapa `carText.ts` (chave é o texto em inglês). Texto novo no mock ou no catálogo de peças precisa de entrada ali, senão `verify:engine` falha.
+- Regras puras não devolvem frase pronta: validação e contas devolvem chave (`ErrorKey`), o serviço do Assistant devolve o motivo (`AssistantFailure`) e o aviso de compatibilidade é montado na tela pelo `code`.
+
 **Tema.** `src/theme/`.
 
 - `colors.ts` é a **única** fonte de cor, com paleta dark e light. Os tokens descrevem o papel: `accent` é o amarelo de preenchimento, `accentText` é o amarelo quando é texto ou ícone (no claro vira um âmbar escuro, por contraste). O amarelo é um ouro de matiz 43; o limão anterior virava oliva ao escurecer. Nenhum hex fora deste arquivo.
 - `tokens.ts` tem `spacing`, `radius` e a escala de `typography` (corpo 17, rótulo 15, legenda 13). A fonte é a do sistema, não há `fontFamily` em lugar nenhum.
 - `ThemeProvider.tsx` guarda a preferência System, Light ou Dark no AsyncStorage e a espelha em `Appearance.setColorScheme`, pra os componentes nativos seguirem o app. `useTheme()` devolve a paleta; `useThemeController()` devolve também a preferência.
-- Vidro do sistema só onde é nativo: tab bar, botões do header, o balão de filtro e o controle segmentado do iOS. O painel de filtros do Android e da web usa `GlassSurface`. **Os cards não usam vidro**: usam `SurfaceCard` (degradê com aro de 1 pt em degradê) e `PressHighlight` (clareia ao toque, sem escalar).
+- Vidro do sistema só onde é nativo: tab bar, botões do header, o balão de filtro e o controle segmentado do iOS (idioma em Settings e Sign in / Create account). O tema é escolhido em cartões (`OptionCardGroup`). O painel de filtros do Android e da web usa `GlassSurface`. **Os cards não usam vidro**: usam `SurfaceCard` (degradê com aro de 1 pt em degradê) e `PressHighlight` (clareia ao toque, sem escalar).
 - Regra de estrutura dos cards: nunca depende do conteúdo. Nome e marca em uma linha, tipo e HP em linhas próprias no rodapé, e o card estica até a altura do vizinho da linha.
 
 **Dados.**
 
 - `Car` (`src/types/car.ts`) é aninhado em cinco grupos: `info`, `specs`, `performance`, `rules`, `history`. Todo acesso passa pelo grupo (`car.performance.hp`). `weight`, `torque` e `topSpeed` são pares de números: peso e velocidade são a mesma grandeza em duas unidades, torque é valor mais rotação.
 - O catálogo é o mock `src/data/carsMoch.ts` (14 carros, somente leitura; o nome do arquivo tem erro de grafia herdado). As telas **não importam o mock**: leem por `useCars()` (`src/data/CarsProvider.tsx`), que usa um `CarsRepository` (`carsRepository.ts`). Com `EXPO_PUBLIC_SUPABASE_*` o `src/data/repositories.ts` troca pela implementação do Supabase (`src/supabase/carsRepository.ts`), com o mock como reserva se o banco falhar.
-- `Build` (`src/types/build.ts`) referencia o carro por `carId`, nunca copia. `src/data/partsCatalog.ts` tem as opções do configurator e os coeficientes (o mock só tem um valor por campo, o de fábrica). `dictionary.ts` guarda os rótulos, `formatters.ts` formata por significado, `countries.ts` traduz o código ISO.
+- `Build` (`src/types/build.ts`) referencia o carro por `carId`, nunca copia. `src/data/partsCatalog.ts` tem as opções do configurator e os coeficientes (o mock só tem um valor por campo, o de fábrica). `formatters.ts` formata por significado e `countries.ts` traduz o código ISO, os dois com o idioma como parâmetro.
 
 **Motor.** `src/engine/`, funções puras sem React, todas cobertas por `scripts/verify-engine.ts`.
 
@@ -110,15 +117,16 @@ O comportamento do app está especificado em `docs/spec.md`, em português. O pl
 ## Estado atual
 
 - **Frontend da v1 completo**, com as 4 tabs da spec: Catalog (grade, filtros), Car Detail (7 blocos), Compare, Build Configurator (controles, resultado em tempo real, avisos de compatibilidade), Builds (editar, renomear, excluir, filtrar), Settings (tema, sobre, links) e Assistant (tela de chat completa).
-- **Visual aprovado no iPhone** (Expo Go, SDK 58): tabs nativas, balão de filtro, cards com aro em degradê e seletor nativo de tema.
+- **Visual aprovado no iPhone** (Expo Go, SDK 58): tabs nativas, balão de filtro, cards com aro em degradê. Os cartões de tema e o seletor de idioma ainda não foram vistos em aparelho.
+- **Interface em português e inglês**, incluindo os textos dos carros, com o seletor PT/EN em Settings. Conferida no navegador com um build local; não em aparelho.
 - **Web:** o header é opaco e a tab bar tem altura e folga de baixo explícitas (`_layout.web.tsx`). A web nunca terá tab nativa, título grande nem menu nativo do iOS (limite do navegador); o README explica e indica o Expo Go como experiência completa.
 - **Contas no ar**, testadas contra o projeto real: converter convidado, entrar juntando builds, sair, nome, senha, foto, permissões entre usuários, exclusão e primeiro nome no Assistant. A troca de e-mail foi conferida pelo autor com um endereço real; em teste automático ela falha com `@example.com` (`email_address_invalid`), então não dá pra testar com domínio fictício. A seleção e o recorte da foto não têm confirmação registrada em aparelho.
 - **Em produção:** web na Vercel (`garage64-mobile.vercel.app`, deploy a cada push na `main`), Supabase, Assistant e CI. APK e iOS nativo não foram feitos.
 - **Supabase no ar** (projeto `garage64`, login anônimo, RLS testado com dois usuários e builds do aparelho migradas). Sem as variáveis `EXPO_PUBLIC_SUPABASE_*` o app segue local. Configuração em `README.md` (Database setup). A web na Vercel e o Expo Go usam o mesmo banco; convidados são um usuário diferente em cada aparelho.
 - **Sem variáveis, tudo roda local:** catálogo é o mock, builds ficam no aparelho e o Assistant responde que está offline.
-- **Assistant no ar** (Gemini, camada gratuita; escopo automotivo amplo, `gemini-3.6-flash` com reserva no flash-lite, sem busca na internet; responde no idioma da última mensagem, interface em inglês). Testado em produção: respostas, recusa de assunto fora de carros, limite diário por usuário (429) e tabela de uso inacessível pela API. Chat conferido pelo autor.
+- **Assistant no ar** (Gemini, camada gratuita; escopo automotivo amplo, `gemini-3.6-flash` com reserva no flash-lite, sem busca na internet; responde no idioma da última mensagem). Testado em produção: respostas, recusa de assunto fora de carros, limite diário por usuário (429) e tabela de uso inacessível pela API. Chat conferido pelo autor.
 - **Depende de backend e ainda não existe:** recuperação de senha (precisa de SMTP) e cálculo no servidor (fase 3).
-- **Verificações no último commit:** `tsc` limpo, `expo-doctor` 20/20, `verify:engine` 482/482 e os exports de iOS, Android e web passam.
+- **Verificações no último commit:** `tsc` limpo, `expo-doctor` 20/20, `verify:engine` 488/488 e os exports de iOS, Android e web passam.
 
 ---
 

@@ -34,7 +34,9 @@ The behavioral spec lives in [`docs/spec.md`](docs/spec.md) and is the source of
 
 **Accounts.** Optional. A profile photo button sits at the top left of every tab and opens the account screen: create an account or sign in with email and password, choose a photo (or keep your initials), change name, email and password, sign out or delete the account. Builds made as a guest come with you.
 
-**Settings.** System, Light or Dark theme, project and author info, and links to GitHub, LinkedIn and the source code. On iOS the theme selector is the native segmented control, which is Liquid Glass on iOS 26.
+**Settings.** Language (Portuguese or English), theme as three cards (Automatic, Light, Dark), project and author info, and links to GitHub, LinkedIn and the source code.
+
+**Languages.** The whole interface, including the car texts, is available in Portuguese and English. On first launch it follows the device.
 
 **Assistant.** A chat about anything automotive (cars, mechanics, history, motorsport, the market), answered by Google Gemini through `POST /api/assistant`, a Vercel function in this repository. It replies in the language you write in, knows the app catalog, allows 30 questions per user per day, and answers that it is offline when the API is not configured.
 
@@ -76,6 +78,7 @@ src/
   data/                    car mock, catalog repository and provider, repository selection, parts catalog, formatters
   config/                  environment variables
   engine/                  calculation, compatibility rules, comparison, filters
+  i18n/                    interface and car texts in Portuguese and English
   storage/                 builds repository, provider and parsing
   supabase/                client, anonymous sign-in and the database repositories
   services/                assistant client (offline unless the API and Supabase are configured)
@@ -107,7 +110,7 @@ The app opens in two ways, and they are not the same experience.
 | Tab bar | classic tab bar drawn by the app | iOS 26+ floating Liquid Glass tab bar |
 | Header | opaque header, no large title | native header with large title that collapses on scroll, glass buttons |
 | Filters | panel in the corner | native iOS menu anchored to the button |
-| Theme switch | app drawn | native segmented control |
+| Language switch | app drawn | native segmented control |
 | Saved builds | tied to the browser | tied to the app, separate from the browser |
 
 A browser cannot draw the native iOS 26 tab bar, the glass buttons or the native menus, so the web version will always look different. **For the complete experience, run it in Expo Go.** The web version is for sharing a link with someone who has nothing installed.
