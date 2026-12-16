@@ -1,4 +1,4 @@
-import { Stack } from "expo-router";
+import { Stack } from "expo-router/js-stack";
 import {
   DarkTheme,
   DefaultTheme,
@@ -8,8 +8,11 @@ import {
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { ReactNode, useEffect, useMemo } from "react";
+import { StyleSheet } from "react-native";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 import "react-native-reanimated";
 
+import { useStackTransition } from "@/src/components/motion/useStackTransition";
 import { AuthProvider, useAuth } from "@/src/auth/AuthProvider";
 import { CarsProvider } from "@/src/data/CarsProvider";
 import { buildsRepository, carsRepository } from "@/src/data/repositories";
@@ -22,7 +25,7 @@ export {
   ErrorBoundary,
 } from "expo-router";
 
-// O botão de voltar do iOS mostra o título da tela anterior. Sem título, a rota raiz "(tabs)" aparecia com o nome do arquivo.
+// Título da rota raiz: vira o título da aba do navegador; sem ele aparecia "(tabs)".
 const TAB_TITLES = {
   "(catalog)": "catalog",
   "(builds)": "builds",
@@ -67,12 +70,17 @@ function RootLayoutContent() {
     SplashScreen.hideAsync();
   }, []);
 
-  return <RootLayoutNav />;
+  return (
+    <GestureHandlerRootView style={styles.root}>
+      <RootLayoutNav />
+    </GestureHandlerRootView>
+  );
 }
 
 function RootLayoutNav() {
   const { scheme, colors } = useThemeController();
   const { t } = useI18n();
+  const transition = useStackTransition();
 
   const navigationTheme = useMemo(() => {
     const base = scheme === "dark" ? DarkTheme : DefaultTheme;
@@ -93,18 +101,35 @@ function RootLayoutNav() {
   return (
     <ThemeProvider value={navigationTheme}>
       <StatusBar style={scheme === "dark" ? "light" : "dark"} />
-      <Stack>
+      <Stack screenOptions={transition}>
         <Stack.Screen
           name="(tabs)"
-          options={({ route }) => ({
+          options={({ route }: { route: Parameters<typeof getFocusedRouteNameFromRoute>[0] }) => ({
             headerShown: false,
             title:
               t.tabs[TAB_TITLES[getFocusedRouteNameFromRoute(route) as keyof typeof TAB_TITLES] ?? "catalog"],
           })}
         />
         <Stack.Screen name="carDetails" options={{ title: t.screens.details }} />
-        <Stack.Screen name="account" options={{ title: t.screens.account, presentation: "modal" }} />
+        <Stack.Screen
+          name="account"
+          // a folha anima sozinha sobre a tela de baixo
+          options={{
+            title: t.screens.account,
+            presentation: "transparentModal",
+            headerShown: false,
+            animation: "none",
+            gestureEnabled: false,
+            cardStyle: { backgroundColor: "transparent" },
+          }}
+        />
       </Stack>
     </ThemeProvider>
   );
 }
+
+const styles = StyleSheet.create({
+  root: {
+    flex: 1,
+  },
+});
