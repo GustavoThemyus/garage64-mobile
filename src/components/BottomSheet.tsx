@@ -9,15 +9,10 @@ import {
   View,
   useWindowDimensions,
 } from "react-native";
-import Animated, {
-  Easing,
-  useAnimatedStyle,
-  useReducedMotion,
-  useSharedValue,
-  withTiming,
-} from "react-native-reanimated";
+import Animated, { useReducedMotion } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { useSheetMotion } from "@/src/components/motion/useSheetMotion";
 import { useI18n } from "@/src/i18n/LanguageProvider";
 import { motion } from "@/src/theme/motion";
 import { radius, spacing } from "@/src/theme/tokens";
@@ -34,11 +29,6 @@ type BottomSheetProps = {
   children: ReactNode;
 };
 
-const timing = ({ duration, curve }: { duration: number; curve: readonly [number, number, number, number] }) => ({
-  duration,
-  easing: Easing.bezier(...curve),
-});
-
 export function BottomSheet({ visible, onClose, onClosed, inline = false, children }: BottomSheetProps) {
   const theme = useTheme();
   const { t } = useI18n();
@@ -47,11 +37,6 @@ export function BottomSheet({ visible, onClose, onClosed, inline = false, childr
   const window = useWindowDimensions();
   const [mounted, setMounted] = useState(visible);
   const [laidOut, setLaidOut] = useState(false);
-  const height = useSharedValue(window.height);
-  // 0 é fora da tela, 1 é aberta
-  const rise = useSharedValue(0);
-  const dim = useSharedValue(0);
-
   if (visible && !mounted) setMounted(true);
 
   const finish = useCallback(() => {
@@ -60,18 +45,14 @@ export function BottomSheet({ visible, onClose, onClosed, inline = false, childr
     onClosed?.();
   }, [onClosed]);
 
+  const { dimStyle, riseStyle, setHeight } = useSheetMotion(visible, mounted && laidOut, reduce, window.height);
+
+  // fecha de verdade depois de a folha descer
   useEffect(() => {
-    if (!mounted || !laidOut) return;
-    if (visible) {
-      rise.set(reduce ? 1 : withTiming(1, timing(motion.sheetRise)));
-      dim.set(withTiming(1, timing(motion.sheetBackdrop)));
-      return;
-    }
-    if (!reduce) rise.set(withTiming(0, timing(motion.sheetClose)));
-    dim.set(withTiming(0, timing(motion.sheetClose)));
+    if (!mounted || !laidOut || visible) return;
     const timer = setTimeout(finish, motion.sheetClose.duration);
     return () => clearTimeout(timer);
-  }, [visible, mounted, laidOut, reduce, rise, dim, finish]);
+  }, [visible, mounted, laidOut, finish]);
 
   // a rota transparente não tem o onRequestClose do Modal
   useEffect(() => {
@@ -82,11 +63,6 @@ export function BottomSheet({ visible, onClose, onClosed, inline = false, childr
     });
     return () => subscription.remove();
   }, [inline, visible, onClose]);
-
-  const dimStyle = useAnimatedStyle(() => ({ opacity: dim.get() }));
-  const riseStyle = useAnimatedStyle(() => ({
-    transform: [{ translateY: (1 - rise.get()) * height.get() }],
-  }));
 
   if (!mounted) return null;
 
@@ -102,7 +78,7 @@ export function BottomSheet({ visible, onClose, onClosed, inline = false, childr
         <Animated.View
           testID="bottom-sheet"
           onLayout={(event) => {
-            height.set(event.nativeEvent.layout.height);
+            setHeight(event.nativeEvent.layout.height);
             setLaidOut(true);
           }}
           style={[

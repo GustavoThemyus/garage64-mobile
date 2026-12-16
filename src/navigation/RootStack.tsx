@@ -4,6 +4,7 @@ import { Platform, StyleSheet } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 
 import { useTheme } from "@/src/theme/useTheme";
+import { PageSlide } from "./PageSlide";
 import { useRootScreenOptions } from "./useRootScreenOptions";
 import { fitToWindow, useStackTransition } from "./useStackTransition";
 
@@ -19,7 +20,17 @@ export function RootStack() {
 
   return (
     <GestureHandlerRootView style={styles.root}>
-      <Stack screenOptions={{ ...transition, ...webHeader }}>
+      <Stack
+        screenOptions={{ ...transition, ...webHeader }}
+        screenLayout={({ children, route }) =>
+          // as tabs são a base e a conta é uma folha com animação própria
+          route.name === "(tabs)" || route.name === "account" ? (
+            children
+          ) : (
+            <PageSlide>{children}</PageSlide>
+          )
+        }
+      >
         <Stack.Screen
           name="(tabs)"
           options={({ route }: { route: TabsRoute }) => options.tabs(getFocusedRouteNameFromRoute(route))}

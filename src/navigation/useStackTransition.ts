@@ -1,5 +1,5 @@
 import type { StackCardStyleInterpolator, StackNavigationOptions } from "expo-router/js-stack";
-import { Easing, Platform } from "react-native";
+import { Easing } from "react-native";
 import { useReducedMotion } from "react-native-reanimated";
 
 import { motion } from "@/src/theme/motion";
@@ -24,11 +24,10 @@ const spec = {
   config: { duration: motion.page.duration, easing: Easing.bezier(...motion.page.curve) },
 };
 
-// Na web a pilha dá à tela minHeight 100% pra página rolar, mas o app trava a rolagem da página: sem isto a
-// lista cresce até o conteúdo e não rola.
-export const fitToWindow = { flex: 1, minHeight: 0, overflow: "hidden" } as const;
+// só a web precisa (useStackTransition.web.ts)
+export const fitToWindow = {};
 
-// Pilha em JavaScript: a nativa não deixa escolher duração nem curva.
+// Android: pilha em JavaScript, porque a nativa não deixa escolher duração nem curva.
 export function useStackTransition(): StackNavigationOptions {
   const theme = useTheme();
   const reduce = useReducedMotion();
@@ -44,8 +43,6 @@ export function useStackTransition(): StackNavigationOptions {
     cardOverlayEnabled: false,
     cardShadowEnabled: false,
     cardStyle: {
-      ...fitToWindow,
-      ...(Platform.OS === "web" && ({ willChange: "transform" } as object)),
       backgroundColor: theme.background,
       boxShadow: `-8px 0px 24px ${theme.edgeShadow}`,
     },
