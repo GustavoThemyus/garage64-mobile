@@ -1,8 +1,9 @@
 import { Stack } from "expo-router/js-stack";
 import { getFocusedRouteNameFromRoute } from "expo-router/react-navigation";
-import { StyleSheet } from "react-native";
+import { Platform, StyleSheet } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 
+import { useTheme } from "@/src/theme/useTheme";
 import { useRootScreenOptions } from "./useRootScreenOptions";
 import { useStackTransition } from "./useStackTransition";
 
@@ -12,10 +13,13 @@ type TabsRoute = Parameters<typeof getFocusedRouteNameFromRoute>[0];
 export function RootStack() {
   const transition = useStackTransition();
   const options = useRootScreenOptions();
+  const theme = useTheme();
+  // na web o header das telas internas tem a mesma cor do das tabs, que é a da faixa do topo
+  const webHeader = Platform.OS === "web" ? { headerStyle: { backgroundColor: theme.background } } : null;
 
   return (
     <GestureHandlerRootView style={styles.root}>
-      <Stack screenOptions={transition}>
+      <Stack screenOptions={{ ...transition, ...webHeader }}>
         <Stack.Screen
           name="(tabs)"
           options={({ route }: { route: TabsRoute }) => options.tabs(getFocusedRouteNameFromRoute(route))}

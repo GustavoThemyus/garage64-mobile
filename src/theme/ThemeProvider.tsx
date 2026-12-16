@@ -37,6 +37,16 @@ function applyNativePreference(preference: ThemePreference) {
   }
 }
 
+// Na web, o que fica fora do React (fundo, faixa do topo e barra de status) segue o tema do app, que pode
+// ser diferente do tema do aparelho. Nos apps nativos não há `document`.
+function applyWebChrome(color: string) {
+  if (typeof document === "undefined") return;
+  for (const element of [document.documentElement, document.body, document.getElementById("status-strip")]) {
+    if (element) element.style.backgroundColor = color;
+  }
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", color);
+}
+
 export function AppThemeProvider({ children }: { children: ReactNode }) {
   const systemScheme = useColorScheme();
   const [preference, setPreferenceState] = useState<ThemePreference>("system");
@@ -73,6 +83,10 @@ export function AppThemeProvider({ children }: { children: ReactNode }) {
         ? "light"
         : "dark"
       : preference;
+
+  useEffect(() => {
+    if (ready) applyWebChrome(colors[scheme].background);
+  }, [ready, scheme]);
 
   const value = useMemo<ThemeContextValue>(
     () => ({ preference, setPreference, scheme, colors: colors[scheme] }),

@@ -14,7 +14,7 @@
     <meta name="theme-color" content="#131313" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Garage64" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="color-scheme" content="dark light" />
 
     <!-- The `react-native-web` recommended style reset: https://necolas.github.io/react-native-web/docs/setup/#root-element -->
@@ -55,6 +55,28 @@
         border-radius: 22px;
         background: #2a2a2c;
       }
+      /* iOS 26+: o app instalado ganha um desfoque no topo, que só some se houver um elemento fixo, opaco, com
+         mais de 10 px, encostado em cima. A cor é atualizada pelo tema do app (ThemeProvider). */
+      #status-strip {
+        display: none;
+      }
+      @media (display-mode: standalone) {
+        #status-strip {
+          display: block;
+          position: fixed;
+          top: 0;
+          left: 0;
+          right: 0;
+          height: calc(env(safe-area-inset-top) + 12px);
+          background-color: #131313;
+          z-index: 1;
+          pointer-events: none;
+        }
+        /* com uma folha aberta, a faixa ficaria clara por cima do fundo escurecido */
+        body:has([data-testid="bottom-sheet"]) #status-strip {
+          display: none;
+        }
+      }
       @keyframes boot-pulse {
         to {
           opacity: 0.5;
@@ -73,12 +95,16 @@
         .boot i {
           background: #e9e9ee;
         }
+        #status-strip {
+          background-color: #f2f2f7;
+        }
       }
     </style>
   </head>
 
   <body>
     <noscript> You need to enable JavaScript to run this app. </noscript>
+    <div id="status-strip" aria-hidden="true"></div>
     <!-- The root element for your Expo app. -->
     <!-- Skeleton enquanto o JavaScript baixa; o React troca este conteúdo ao montar. -->
     <div id="root">
