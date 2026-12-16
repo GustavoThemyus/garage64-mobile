@@ -71,7 +71,7 @@ O comportamento do app está especificado em `docs/spec.md`, em português. O pl
 - Pra o título grande colapsar ao rolar, e pro sistema desenhar o desfoque sob o header, **a lista da tela precisa ser o primeiro filho da tela** (um Fragment, não uma `View` embrulhando). Foi a causa do título sobreposto no Catalog.
 - A pilha raiz está em `src/navigation/RootStack`: no iOS é a nativa (gesto, vidro, conta como modal); no Android e na web é a em JavaScript (`expo-router/js-stack`, com `GestureHandlerRootView`), porque a nativa não deixa escolher duração nem curva. As opções comuns vêm de `useRootScreenOptions.ts`, que dá ao `(tabs)` um título dinâmico (`TAB_TITLES`); ao criar uma tab nova, inclua o nome ali.
 - `app/carDetails.tsx` e `app/configurator.tsx` ficam na raiz do Stack e cobrem a tab bar. O configurator recebe `carId` (nova build) ou `buildId` (editar).
-- Na web o app é uma página única (`web.output: "single"`) e o HTML base é `public/index.html`.
+- Na web o app é uma página única (`web.output: "single"`) e o HTML base é `public/index.html`. A faixa `#status-strip` de lá evita o desfoque do iOS 26 no app instalado; a cor dela, do `body` e do `theme-color` segue o tema do app (`applyWebChrome` no `ThemeProvider`), e os headers da web precisam usar `theme.background`.
 
 **Idiomas.** `src/i18n/`.
 
@@ -139,7 +139,7 @@ O comportamento do app está especificado em `docs/spec.md`, em português. O pl
 - **Em produção:** web na Vercel (`garage64-mobile.vercel.app`, deploy a cada push na `main`), Supabase, Assistant e CI. APK e iOS nativo não foram feitos.
 - **Supabase no ar** (projeto `garage64`, login anônimo, RLS testado com dois usuários e builds do aparelho migradas). Sem as variáveis `EXPO_PUBLIC_SUPABASE_*` o app segue local. Configuração em `README.md` (Database setup). A web na Vercel e o Expo Go usam o mesmo banco; convidados são um usuário diferente em cada aparelho.
 - **Sem variáveis, tudo roda local:** catálogo é o mock, builds ficam no aparelho e o Assistant responde que está offline.
-- **Assistant no ar** (Gemini, camada gratuita; escopo automotivo amplo, `gemini-3.6-flash` com reserva no flash-lite, sem busca na internet; responde no idioma da última mensagem). Testado em produção: respostas, recusa de assunto fora de carros, limite diário por usuário (429) e tabela de uso inacessível pela API. Chat conferido pelo autor.
+- **Assistant parado desde 2026-12-16:** o Gemini responde 402 (créditos pré-pagos zerados na conta de cobrança da chave); resolver é ação no AI Studio, sem mudança de código. Antes disso, no ar (Gemini, camada gratuita; escopo automotivo amplo, `gemini-3.6-flash` com reserva no flash-lite, sem busca na internet; responde no idioma da última mensagem). Testado em produção: respostas, recusa de assunto fora de carros, limite diário por usuário (429) e tabela de uso inacessível pela API. Chat conferido pelo autor.
 - **Depende de backend e ainda não existe:** recuperação de senha (precisa de SMTP) e cálculo no servidor (fase 3).
 - **Verificações no último commit:** `tsc` limpo, `expo-doctor` 20/20, `verify:engine` 488/488 e os exports de iOS, Android e web passam.
 

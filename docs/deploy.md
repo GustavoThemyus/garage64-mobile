@@ -55,6 +55,7 @@ O projeto da Vercel aponta pro repositório e publica a cada push na `main`.
 - `web.output: "single"`: uma página só. A rewrite do `vercel.json` manda tudo pra `/`, **menos `/api/`**, que são as funções.
 - PWA: `public/manifest.json`, ícones e `public/index.html`. Sem service worker.
 - A web usa a barra de abas e as animações desenhadas pelo app (as mesmas do Android), com header opaco e `confirm` do navegador. Sem vidro e sem componentes nativos do iOS. O export gera um bundle único (`asyncRoutes: false`), pra trocar de tela não esperar outro arquivo baixar.
+- App instalado no iPhone (iOS 26+): o sistema desfoca o topo da tela se não houver um elemento fixo e opaco ali. O `public/index.html` tem a faixa `#status-strip` pra isso e usa a barra de status `default`; a cor segue o tema do app (`ThemeProvider`). A mudança da barra de status só vale depois de adicionar o ícone de novo à tela de início.
 - Conferir localmente: `npm run build:web` e `npx expo serve`.
 
 ---
@@ -96,6 +97,7 @@ erro:      400 corpo inválido, 401 sem sessão, 429 limite diário, 502 falha n
 
 - Interactions API, `store: false`, `thinking_level: "medium"`.
 - Modelo principal `gemini-3.6-flash` (troca por `GEMINI_MODEL`), com até 18 s. Se falhar, `gemini-3.5-flash-lite` com até 12 s. O app espera 45 s.
+- **402 "prepayment credits are depleted"** nos logs: o projeto da chave está ligado a uma conta de cobrança pré-paga sem saldo. O modelo reserva falha junto. Voltar pra camada gratuita desligando a cobrança do projeto (ou criando a chave num projeto sem cobrança) e, se a chave mudou, atualizar `GEMINI_API_KEY` na Vercel e fazer Redeploy.
 - O `gemini-3.8-flash` ficou de fora: em 2026-11-27 respondeu 503 (alta demanda) em todas as tentativas. Vale testar de novo no futuro por `GEMINI_MODEL`.
 - Sem busca na internet: a busca do Google não está na camada gratuita. A instrução leva a data do dia e pede o ano de referência em números que mudam.
 - Só as últimas 20 mensagens vão pro modelo.
