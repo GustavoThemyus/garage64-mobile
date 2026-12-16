@@ -1,7 +1,6 @@
 import { router, Stack, useLocalSearchParams } from "expo-router";
 import { useMemo, useState } from "react";
 import {
-  Image,
   ScrollView,
   StyleSheet,
   Text,
@@ -27,8 +26,10 @@ import {
 } from "@/src/data/partsCatalog";
 import { getConfigRanges, getFactoryConfig, isFactoryAwd } from "@/src/engine/config";
 import { evaluateBuild } from "@/src/engine/evaluate";
+import { ConfiguratorSkeleton } from "@/src/components/skeleton/screens";
 import { useI18n } from "@/src/i18n/LanguageProvider";
 import { useBuilds } from "@/src/storage/BuildsProvider";
+import { CarImage } from "@/src/components/CarImage";
 import { radius, spacing, typography } from "@/src/theme/tokens";
 import { useTheme } from "@/src/theme/useTheme";
 import { AspirationId, Build, BuildConfig, PartField } from "@/src/types/build";
@@ -48,7 +49,7 @@ export default function ConfiguratorScreen() {
   const car = getCar(existing ? existing.carId : Number(carId));
 
   if ((buildId && !existing && !ready) || (!car && !carsReady)) {
-    return <EmptyState title={t.configurator.loading} />;
+    return <ConfiguratorSkeleton />;
   }
 
   if (!car) {
@@ -130,10 +131,7 @@ function ConfiguratorForm({ car, existing }: { car: Car; existing?: Build }) {
       <Stack.Screen options={{ title: existing ? t.configurator.editTitle : t.configurator.newTitle }} />
 
       <View style={styles.carRow}>
-        <Image
-          source={{ uri: car.info.image }}
-          style={[styles.thumb, { backgroundColor: theme.surface }]}
-        />
+        <CarImage url={car.info.image} style={styles.thumb} />
         <View style={styles.carText}>
           <Text style={[styles.carBrand, { color: theme.accentText }]}>
             {car.info.brand}

@@ -40,10 +40,38 @@
       body {
         background-color: #131313;
       }
+      .boot {
+        flex: 1;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        grid-auto-rows: 220px;
+        gap: 12px;
+        padding: 112px 16px 0;
+        align-content: start;
+        overflow: hidden;
+        animation: boot-pulse 0.8s ease-in-out infinite alternate;
+      }
+      .boot i {
+        border-radius: 22px;
+        background: #2a2a2c;
+      }
+      @keyframes boot-pulse {
+        to {
+          opacity: 0.5;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .boot {
+          animation: none;
+        }
+      }
       @media (prefers-color-scheme: light) {
         html,
         body {
           background-color: #f2f2f7;
+        }
+        .boot i {
+          background: #e9e9ee;
         }
       }
     </style>
@@ -52,6 +80,11 @@
   <body>
     <noscript> You need to enable JavaScript to run this app. </noscript>
     <!-- The root element for your Expo app. -->
-    <div id="root"></div>
+    <!-- Skeleton enquanto o JavaScript baixa; o React troca este conteúdo ao montar. -->
+    <div id="root">
+      <div class="boot" aria-hidden="true">
+        <i></i><i></i><i></i><i></i><i></i><i></i>
+      </div>
+    </div>
   </body>
 </html>

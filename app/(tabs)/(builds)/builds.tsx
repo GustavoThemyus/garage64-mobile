@@ -16,8 +16,9 @@ import {
 } from "@/src/engine/filterBuilds";
 import { TabList } from "@/src/components/motion/TabList";
 import { useTabEnter } from "@/src/components/motion/useTabEnter";
+import { BuildsSkeleton } from "@/src/components/skeleton/screens";
 import { useI18n } from "@/src/i18n/LanguageProvider";
-import { useTabBarPadding } from "@/src/components/TabBar";
+import { useTabBarSpace } from "@/src/components/tabBarSpace";
 import { useBuilds } from "@/src/storage/BuildsProvider";
 import { spacing } from "@/src/theme/tokens";
 import { Build } from "@/src/types/build";
@@ -30,7 +31,7 @@ export default function BuildsScreen() {
   const [renaming, setRenaming] = useState<Build | null>(null);
   const { t, language } = useI18n();
   const enter = useTabEnter("(builds)");
-  const barPadding = useTabBarPadding();
+  const barSpace = useTabBarSpace();
 
   const sorted = useMemo(
     () => [...builds].sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
@@ -62,8 +63,7 @@ export default function BuildsScreen() {
     );
   }
 
-  // evita piscar o estado vazio enquanto lê do disco
-  if (!ready) return null;
+  if (!ready) return <BuildsSkeleton />;
 
   if (builds.length === 0) {
     return (
@@ -92,7 +92,7 @@ export default function BuildsScreen() {
               data={visible}
               keyExtractor={(build) => build.id}
               contentInsetAdjustmentBehavior="automatic"
-              contentContainerStyle={[styles.list, { paddingBottom: barPadding }]}
+              contentContainerStyle={[styles.list, { paddingBottom: barSpace + spacing.md }]}
               renderItem={({ item }) => (
                 <BuildCard
                   build={item}

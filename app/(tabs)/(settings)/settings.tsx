@@ -7,7 +7,7 @@ import { SectionCard } from "@/src/components/detail/SectionCard";
 import { LinkRow } from "@/src/components/LinkRow";
 import { OptionCardGroup } from "@/src/components/OptionCardGroup";
 import { SegmentedControl } from "@/src/components/SegmentedControl";
-import { useTabBarPadding } from "@/src/components/TabBar";
+import { useTabBarSpace } from "@/src/components/tabBarSpace";
 import { CREATOR, LINKS } from "@/src/data/creator";
 import { useTabEnter } from "@/src/components/motion/useTabEnter";
 import { useI18n } from "@/src/i18n/LanguageProvider";
@@ -28,14 +28,14 @@ export default function SettingsScreen() {
   const { preference, setPreference } = useThemeController();
   const { t, language, setLanguage } = useI18n();
   const enter = useTabEnter("(settings)");
-  const barPadding = useTabBarPadding();
+  const barSpace = useTabBarSpace();
   const version = Constants.expoConfig?.version ?? "1.0.0";
 
   return (
     <Animated.ScrollView
       style={[{ backgroundColor: theme.background }, enter]}
       contentInsetAdjustmentBehavior="automatic"
-      contentContainerStyle={[styles.content, { paddingBottom: barPadding + spacing.lg }]}
+      contentContainerStyle={[styles.content, { paddingBottom: barSpace + spacing.lg }]}
     >
       <SectionCard title={t.settings.language}>
         <View style={styles.control}>

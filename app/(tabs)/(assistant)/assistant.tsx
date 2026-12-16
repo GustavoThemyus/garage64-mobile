@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import {
-  ActivityIndicator,
   FlatList,
   Keyboard,
   KeyboardAvoidingView,
@@ -17,7 +16,8 @@ import { Composer } from "@/src/components/chat/Composer";
 import { MessageBubble } from "@/src/components/chat/MessageBubble";
 import { useTabEnter } from "@/src/components/motion/useTabEnter";
 import { useI18n } from "@/src/i18n/LanguageProvider";
-import { useTabBarSpace } from "@/src/components/TabBar";
+import { Bone, SkeletonGroup } from "@/src/components/skeleton/Skeleton";
+import { useTabBarSpace } from "@/src/components/tabBarSpace";
 import { assistantService } from "@/src/services";
 import {
   AssistantUnavailableError,
@@ -140,9 +140,10 @@ export default function AssistantScreen() {
         }
         ListFooterComponent={
           pending ? (
-            <View style={styles.pending}>
-              <ActivityIndicator color={theme.accentText} />
-            </View>
+            <SkeletonGroup style={styles.pending}>
+              <Bone style={styles.pendingLine} />
+              <Bone style={styles.pendingShort} />
+            </SkeletonGroup>
           ) : undefined
         }
       />
@@ -199,7 +200,15 @@ const styles = StyleSheet.create({
     ...typography.body,
   },
   pending: {
-    alignSelf: "flex-start",
-    padding: spacing.md,
+    flex: 0,
+    width: "82%",
+    gap: spacing.sm,
+  },
+  pendingLine: {
+    height: 16,
+  },
+  pendingShort: {
+    width: "60%",
+    height: 16,
   },
 });

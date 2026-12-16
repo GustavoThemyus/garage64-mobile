@@ -66,7 +66,6 @@ export const en = {
   catalog: {
     unavailable: "Catalog unavailable",
     loadError: "Could not load the catalog.",
-    loading: "Loading catalog",
   },
   filters: {
     label: "Filters",
@@ -90,7 +89,6 @@ export const en = {
     compatibilityOptions: { all: "All", compatible: "Compatible", warnings: "With warnings" },
   },
   detail: {
-    loading: "Loading car",
     notFoundTitle: "Car not found",
     notFoundMessage: "This car is not in the catalog.",
     identification: "Identification",
@@ -110,7 +108,6 @@ export const en = {
       `${a} leads in ${aWins}, ${b} leads in ${bWins}.`,
   },
   configurator: {
-    loading: "Loading build",
     screen: "Build",
     newTitle: "New build",
     editTitle: "Edit build",
@@ -207,7 +204,6 @@ export const en = {
   account: {
     unavailableTitle: "Accounts unavailable",
     unavailableMessage: "This copy of the app is not connected to a database.",
-    loading: "Loading account",
     guestIntro:
       "You are using Garage64 as a guest. With an account your builds follow you to other devices. Builds made as a guest come with you.",
     signIn: "Sign in",

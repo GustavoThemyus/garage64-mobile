@@ -1,6 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
+import { Image } from "expo-image";
 import { useEffect, useState } from "react";
-import { Image, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 
 import { initials } from "@/src/auth/names";
 import { Account } from "@/src/auth/types";
@@ -22,7 +23,7 @@ export function Avatar({ account, size }: AvatarProps) {
   const shape = { width: size, height: size, borderRadius: size / 2 };
 
   if (url && !failed) {
-    return <Image source={{ uri: url }} style={shape} onError={() => setFailed(true)} />;
+    return <Image source={url} style={shape} contentFit="cover" onError={() => setFailed(true)} />;
   }
 
   return (

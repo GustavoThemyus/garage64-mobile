@@ -1,19 +1,23 @@
 import { Ionicons } from "@expo/vector-icons";
 import type { BottomTabBarProps } from "expo-router/js-tabs";
 import { useEffect, useRef, useState } from "react";
-import { Platform, Pressable, StyleSheet, View } from "react-native";
-import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Pressable, StyleSheet, View } from "react-native";
+import Animated, {
+  Easing,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withTiming,
+} from "react-native-reanimated";
 
 import { useI18n } from "@/src/i18n/LanguageProvider";
 import { motion } from "@/src/theme/motion";
-import { radius, spacing, typography } from "@/src/theme/tokens";
+import { radius, typography } from "@/src/theme/tokens";
 import { useTheme } from "@/src/theme/useTheme";
 import { setActiveTab, TabName } from "./motion/activeTab";
 import { textTransition } from "./motion/transitions";
-import { useReduceMotion } from "./motion/useReduceMotion";
+import { TAB_BAR_HEIGHT, TAB_BAR_MARGIN, useTabBarOffset } from "./tabBarSpace";
 
-const BAR_HEIGHT = 64;
 const PADDING = 5;
 
 const TABS = {
@@ -23,28 +27,11 @@ const TABS = {
   "(settings)": { label: "settings", icon: "settings-outline" },
 } as const;
 
-function useBarOffset() {
-  const { bottom } = useSafeAreaInsets();
-  return Math.max(bottom - 10, spacing.md);
-}
-
-// A barra flutua sobre o conteúdo: este é o espaço que ela ocupa a partir da borda de baixo.
-export function useTabBarSpace() {
-  return BAR_HEIGHT + useBarOffset() + spacing.sm;
-}
-
-// Folga para o fim das listas. No iOS o ajuste automático da rolagem já soma a área do home indicator.
-export function useTabBarPadding() {
-  const space = useTabBarSpace();
-  const { bottom } = useSafeAreaInsets();
-  return Platform.OS === "ios" ? space - bottom : space;
-}
-
 export function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
   const theme = useTheme();
   const { t } = useI18n();
-  const reduce = useReduceMotion();
-  const bottom = useBarOffset();
+  const reduce = useReducedMotion();
+  const bottom = useTabBarOffset();
   const [width, setWidth] = useState(0);
   const itemWidth = width / state.routes.length;
   const x = useSharedValue(0);
@@ -125,14 +112,14 @@ export function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
 const styles = StyleSheet.create({
   wrap: {
     position: "absolute",
-    left: spacing.md,
-    right: spacing.md,
+    left: TAB_BAR_MARGIN,
+    right: TAB_BAR_MARGIN,
     alignItems: "center",
   },
   bar: {
     width: "100%",
     maxWidth: 520,
-    height: BAR_HEIGHT,
+    height: TAB_BAR_HEIGHT,
     padding: PADDING,
     borderRadius: radius.pill,
     borderWidth: StyleSheet.hairlineWidth,

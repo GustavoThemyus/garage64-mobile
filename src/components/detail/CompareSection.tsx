@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useMemo, useState } from "react";
-import { Image, Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import Animated, {
   FadeIn,
   FadeOut,
@@ -13,6 +13,7 @@ import { CompareBars } from "@/src/components/detail/CompareBars";
 import { useCars } from "@/src/data/CarsProvider";
 import { useI18n } from "@/src/i18n/LanguageProvider";
 import { compareCars } from "@/src/engine/compare";
+import { CarImage } from "@/src/components/CarImage";
 import { radius, spacing, typography } from "@/src/theme/tokens";
 import { useTheme } from "@/src/theme/useTheme";
 import { Car } from "@/src/types/car";
@@ -61,10 +62,7 @@ export function CompareSection({ car }: { car: Car }) {
           {rival ? (
             <>
               <View style={styles.rival}>
-                <Image
-                  source={{ uri: rival.info.image }}
-                  style={[styles.thumb, { backgroundColor: theme.border }]}
-                />
+                <CarImage url={rival.info.image} style={styles.thumb} />
                 <View style={styles.rivalText}>
                   <Text
                     style={[styles.rivalLabel, { color: theme.textSecondary }]}

@@ -1,9 +1,10 @@
 import { Ionicons } from "@expo/vector-icons";
-import { Image, Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { PressHighlight } from "@/src/components/PressHighlight";
 import { SurfaceCard } from "@/src/components/SurfaceCard";
 import { usePressHighlight } from "@/src/components/usePressHighlight";
 import { useI18n } from "@/src/i18n/LanguageProvider";
+import { CarImage } from "@/src/components/CarImage";
 import { radius, spacing, typography } from "@/src/theme/tokens";
 import { useTheme } from "@/src/theme/useTheme";
 import { Build } from "@/src/types/build";
@@ -41,7 +42,7 @@ export function BuildCard({
   ];
 
   return (
-    <View style={[styles.shadow, { shadowColor: theme.shadow }]}>
+    <View style={[styles.shadow, { shadowColor: theme.shadow, backgroundColor: theme.cardFillBottom }]}>
       <Pressable
         onPress={onPress}
         onPressIn={onPressIn}
@@ -52,10 +53,7 @@ export function BuildCard({
         <SurfaceCard contentStyle={styles.card}>
           <View style={styles.top}>
             {car ? (
-              <Image
-                source={{ uri: car.info.image }}
-                style={[styles.image, { backgroundColor: theme.border }]}
-              />
+              <CarImage url={car.info.image} style={styles.image} />
             ) : (
               <View style={[styles.image, { backgroundColor: theme.border }]} />
             )}

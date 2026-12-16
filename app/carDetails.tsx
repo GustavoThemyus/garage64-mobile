@@ -1,5 +1,5 @@
 import { router, Stack, useLocalSearchParams } from "expo-router";
-import { Image, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
 import CountryFlag from "react-native-country-flag";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -17,7 +17,9 @@ import {
   getPerformanceStats,
   getSpecRows,
 } from "@/src/data/formatters";
+import { CarDetailSkeleton } from "@/src/components/skeleton/screens";
 import { useI18n } from "@/src/i18n/LanguageProvider";
+import { CarImage } from "@/src/components/CarImage";
 import { radius, spacing, typography } from "@/src/theme/tokens";
 import { useTheme } from "@/src/theme/useTheme";
 
@@ -29,7 +31,7 @@ export default function CarDetails() {
   const car = getCar(Number(carId));
   const { t, language, ct } = useI18n();
 
-  if (!car && !ready) return <EmptyState title={t.detail.loading} />;
+  if (!car && !ready) return <CarDetailSkeleton />;
 
   if (!car) {
     return (
@@ -58,10 +60,7 @@ export default function CarDetails() {
     >
       <Stack.Screen options={{ title: car.info.model }} />
 
-      <Image
-        source={{ uri: car.info.image }}
-        style={[styles.hero, { backgroundColor: theme.surface }]}
-      />
+      <CarImage url={car.info.image} full style={styles.hero} />
 
       <View style={styles.titleBlock}>
         <Text style={[styles.brand, { color: theme.accentText }]}>

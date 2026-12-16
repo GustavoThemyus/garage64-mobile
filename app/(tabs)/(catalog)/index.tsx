@@ -10,8 +10,9 @@ import { buildCarFilterModel } from "@/src/components/filters/filterModels";
 import { useCars } from "@/src/data/CarsProvider";
 import { filterCars, FilterCriteria } from "@/src/data/filterCars";
 import { TabList } from "@/src/components/motion/TabList";
+import { CatalogSkeleton } from "@/src/components/skeleton/screens";
 import { useI18n } from "@/src/i18n/LanguageProvider";
-import { useTabBarPadding } from "@/src/components/TabBar";
+import { useTabBarSpace } from "@/src/components/tabBarSpace";
 import { spacing } from "@/src/theme/tokens";
 
 const EMPTY_FILTERS: FilterCriteria = {
@@ -26,7 +27,7 @@ export default function CatalogScreen() {
   const { cars, ready, error } = useCars();
   const { width } = useWindowDimensions();
   const { t, language } = useI18n();
-  const barPadding = useTabBarPadding();
+  const barSpace = useTabBarSpace();
   const [filters, setFilters] = useState<FilterCriteria>(EMPTY_FILTERS);
 
   function toggleFilter(category: keyof FilterCriteria, value: string) {
@@ -57,7 +58,7 @@ export default function CatalogScreen() {
   });
 
   if (error) return <EmptyState title={t.catalog.unavailable} message={t.catalog.loadError} />;
-  if (!ready) return <EmptyState title={t.catalog.loading} />;
+  if (!ready) return <CatalogSkeleton />;
 
   // A lista precisa ser o primeiro filho da tela: só assim o iOS liga o título grande à rolagem.
   return (
@@ -70,7 +71,7 @@ export default function CatalogScreen() {
             numColumns={columns}
             key={columns}
             contentInsetAdjustmentBehavior="automatic"
-            contentContainerStyle={[styles.listContent, { paddingBottom: barPadding }]}
+            contentContainerStyle={[styles.listContent, { paddingBottom: barSpace + spacing.md }]}
             columnWrapperStyle={styles.row}
             keyExtractor={(item) => item.info.id.toString()}
             renderItem={({ item }) => (

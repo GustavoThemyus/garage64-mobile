@@ -1,7 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import {
   FlatList,
-  Image,
   Pressable,
   StyleSheet,
   Text,
@@ -11,6 +10,7 @@ import {
 import { BottomSheet } from "@/src/components/BottomSheet";
 import { useCars } from "@/src/data/CarsProvider";
 import { useI18n } from "@/src/i18n/LanguageProvider";
+import { CarImage } from "@/src/components/CarImage";
 import { radius, spacing, typography } from "@/src/theme/tokens";
 import { useTheme } from "@/src/theme/useTheme";
 
@@ -66,10 +66,7 @@ export function CarPickerModal({
                 accessibilityState={{ selected }}
                 style={[styles.row, { backgroundColor: theme.surface }]}
               >
-                <Image
-                  source={{ uri: item.info.image }}
-                  style={[styles.thumb, { backgroundColor: theme.border }]}
-                />
+                <CarImage url={item.info.image} style={styles.thumb} />
                 <View style={styles.rowText}>
                   <Text
                     style={[styles.brand, { color: theme.textSecondary }]}

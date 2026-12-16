@@ -9,14 +9,19 @@ import {
   View,
   useWindowDimensions,
 } from "react-native";
-import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
+import Animated, {
+  Easing,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withTiming,
+} from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useI18n } from "@/src/i18n/LanguageProvider";
 import { motion } from "@/src/theme/motion";
 import { radius, spacing } from "@/src/theme/tokens";
 import { useTheme } from "@/src/theme/useTheme";
-import { useReduceMotion } from "./motion/useReduceMotion";
 
 type BottomSheetProps = {
   visible: boolean;
@@ -38,7 +43,7 @@ export function BottomSheet({ visible, onClose, onClosed, inline = false, childr
   const theme = useTheme();
   const { t } = useI18n();
   const insets = useSafeAreaInsets();
-  const reduce = useReduceMotion();
+  const reduce = useReducedMotion();
   const window = useWindowDimensions();
   const [mounted, setMounted] = useState(visible);
   const [laidOut, setLaidOut] = useState(false);
@@ -58,12 +63,12 @@ export function BottomSheet({ visible, onClose, onClosed, inline = false, childr
   useEffect(() => {
     if (!mounted || !laidOut) return;
     if (visible) {
-      rise.value = reduce ? 1 : withTiming(1, timing(motion.sheetRise));
-      dim.value = withTiming(1, timing(motion.sheetBackdrop));
+      rise.set(reduce ? 1 : withTiming(1, timing(motion.sheetRise)));
+      dim.set(withTiming(1, timing(motion.sheetBackdrop)));
       return;
     }
-    if (!reduce) rise.value = withTiming(0, timing(motion.sheetClose));
-    dim.value = withTiming(0, timing(motion.sheetClose));
+    if (!reduce) rise.set(withTiming(0, timing(motion.sheetClose)));
+    dim.set(withTiming(0, timing(motion.sheetClose)));
     const timer = setTimeout(finish, motion.sheetClose.duration);
     return () => clearTimeout(timer);
   }, [visible, mounted, laidOut, reduce, rise, dim, finish]);
@@ -78,9 +83,9 @@ export function BottomSheet({ visible, onClose, onClosed, inline = false, childr
     return () => subscription.remove();
   }, [inline, visible, onClose]);
 
-  const dimStyle = useAnimatedStyle(() => ({ opacity: dim.value }));
+  const dimStyle = useAnimatedStyle(() => ({ opacity: dim.get() }));
   const riseStyle = useAnimatedStyle(() => ({
-    transform: [{ translateY: (1 - rise.value) * height.value }],
+    transform: [{ translateY: (1 - rise.get()) * height.get() }],
   }));
 
   if (!mounted) return null;
@@ -97,7 +102,7 @@ export function BottomSheet({ visible, onClose, onClosed, inline = false, childr
         <Animated.View
           testID="bottom-sheet"
           onLayout={(event) => {
-            height.value = event.nativeEvent.layout.height;
+            height.set(event.nativeEvent.layout.height);
             setLaidOut(true);
           }}
           style={[

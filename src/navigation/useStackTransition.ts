@@ -1,9 +1,9 @@
 import type { StackCardStyleInterpolator, StackNavigationOptions } from "expo-router/js-stack";
-import { Easing, Platform } from "react-native";
+import { Easing } from "react-native";
+import { useReducedMotion } from "react-native-reanimated";
 
 import { motion } from "@/src/theme/motion";
 import { useTheme } from "@/src/theme/useTheme";
-import { useReduceMotion } from "./useReduceMotion";
 
 // A tela nova atravessa a largura inteira; a de baixo fica parada.
 const slide: StackCardStyleInterpolator = ({ current, layouts }) => ({
@@ -27,14 +27,13 @@ const spec = {
 // Pilha em JavaScript: a nativa não deixa escolher duração nem curva.
 export function useStackTransition(): StackNavigationOptions {
   const theme = useTheme();
-  const reduce = useReduceMotion();
+  const reduce = useReducedMotion();
 
   return {
     animation: reduce ? "none" : "default",
     cardStyleInterpolator: reduce ? undefined : slide,
     transitionSpec: { open: spec, close: spec },
-    gestureEnabled: Platform.OS === "ios",
-    gestureDirection: "horizontal",
+    gestureEnabled: false,
     headerMode: "screen",
     headerBackButtonDisplayMode: "minimal",
     cardOverlayEnabled: false,

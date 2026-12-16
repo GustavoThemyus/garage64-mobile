@@ -1,9 +1,10 @@
-import { Image, Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import CountryFlag from "react-native-country-flag";
 import { PressHighlight } from "@/src/components/PressHighlight";
 import { SurfaceCard } from "@/src/components/SurfaceCard";
 import { usePressHighlight } from "@/src/components/usePressHighlight";
 import { useI18n } from "@/src/i18n/LanguageProvider";
+import { CarImage } from "@/src/components/CarImage";
 import { radius, spacing, typography } from "@/src/theme/tokens";
 import { useTheme } from "@/src/theme/useTheme";
 import { Car } from "../types/car";
@@ -23,7 +24,11 @@ export default function CarCard({ car, onPress, cardWidth }: CarCardProps) {
 
   return (
     <View
-      style={[styles.shadow, { width: cardWidth, shadowColor: theme.shadow }]}
+      style={[
+        styles.shadow,
+        // fundo do mesmo tom do card: com ele o iOS calcula a sombra pelo retângulo, sem redesenhar a cada quadro
+        { width: cardWidth, shadowColor: theme.shadow, backgroundColor: theme.cardFillBottom },
+      ]}
     >
       <Pressable
         onPress={onPress}
@@ -35,7 +40,7 @@ export default function CarCard({ car, onPress, cardWidth }: CarCardProps) {
       >
         <SurfaceCard contentStyle={styles.card}>
           <View style={styles.imageWrap}>
-            <Image source={{ uri: car.info.image }} style={styles.image} />
+            <CarImage url={car.info.image} style={styles.image} />
             <View
               style={[
                 styles.flagBadge,
@@ -110,7 +115,6 @@ const styles = StyleSheet.create({
     aspectRatio: 16 / 10,
     borderRadius: 12,
     borderCurve: "continuous",
-    resizeMode: "cover",
   },
   flagBadge: {
     position: "absolute",

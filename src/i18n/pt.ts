@@ -67,7 +67,6 @@ export const pt: Strings = {
   catalog: {
     unavailable: "Catálogo indisponível",
     loadError: "Não foi possível carregar o catálogo.",
-    loading: "Carregando catálogo",
   },
   filters: {
     label: "Filtros",
@@ -91,7 +90,6 @@ export const pt: Strings = {
     compatibilityOptions: { all: "Todos", compatible: "Compatíveis", warnings: "Com avisos" },
   },
   detail: {
-    loading: "Carregando carro",
     notFoundTitle: "Carro não encontrado",
     notFoundMessage: "Este carro não está no catálogo.",
     identification: "Identificação",
@@ -111,7 +109,6 @@ export const pt: Strings = {
       `${a} vence em ${aWins}, ${b} vence em ${bWins}.`,
   },
   configurator: {
-    loading: "Carregando projeto",
     screen: "Projeto",
     newTitle: "Novo projeto",
     editTitle: "Editar projeto",
@@ -207,7 +204,6 @@ export const pt: Strings = {
   account: {
     unavailableTitle: "Contas indisponíveis",
     unavailableMessage: "Esta cópia do app não está ligada a um banco de dados.",
-    loading: "Carregando conta",
     guestIntro:
       "Você está usando o Garage64 como convidado. Com uma conta, seus projetos vão com você para outros aparelhos, inclusive os feitos como convidado.",
     signIn: "Entrar",

@@ -1,12 +1,9 @@
 import { router } from "expo-router";
 import { useState } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 
-import { useAuth } from "@/src/auth/AuthProvider";
-import { GuestForm } from "@/src/components/account/GuestForm";
-import { ProfileForm } from "@/src/components/account/ProfileForm";
+import { AccountContent } from "@/src/components/account/AccountContent";
 import { BottomSheet } from "@/src/components/BottomSheet";
-import { EmptyState } from "@/src/components/EmptyState";
 import { useI18n } from "@/src/i18n/LanguageProvider";
 import { spacing, typography } from "@/src/theme/tokens";
 import { useTheme } from "@/src/theme/useTheme";
@@ -17,9 +14,9 @@ function close() {
   else router.replace("/");
 }
 
+// Android e web: folha do app sobre a tela de baixo. O iOS usa account.ios.tsx.
 export default function AccountScreen() {
   const theme = useTheme();
-  const { status, account } = useAuth();
   const { t } = useI18n();
   const [open, setOpen] = useState(true);
 
@@ -31,31 +28,7 @@ export default function AccountScreen() {
           <Text style={[styles.done, { color: theme.accentText }]}>{t.common.done}</Text>
         </Pressable>
       </View>
-      {status === "unavailable" ? (
-        <View style={styles.empty}>
-          <EmptyState
-            title={t.account.unavailableTitle}
-            message={t.account.unavailableMessage}
-          />
-        </View>
-      ) : status === "loading" ? (
-        <View style={styles.empty}>
-          <EmptyState title={t.account.loading} />
-        </View>
-      ) : (
-        <ScrollView
-          style={styles.scroll}
-          contentContainerStyle={styles.content}
-          keyboardShouldPersistTaps="handled"
-        >
-          {status === "member" && account ? (
-            // a chave refaz os campos quando a conta muda
-            <ProfileForm key={account.id} account={account} />
-          ) : (
-            <GuestForm />
-          )}
-        </ScrollView>
-      )}
+      <AccountContent />
     </BottomSheet>
   );
 }
@@ -66,6 +39,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     padding: spacing.lg,
+    paddingBottom: 0,
   },
   title: {
     ...typography.headline,
@@ -73,16 +47,5 @@ const styles = StyleSheet.create({
   },
   done: {
     ...typography.headline,
-  },
-  empty: {
-    height: 240,
-  },
-  scroll: {
-    flexGrow: 0,
-    flexShrink: 1,
-  },
-  content: {
-    paddingHorizontal: spacing.lg,
-    paddingBottom: spacing.xxl,
   },
 });
