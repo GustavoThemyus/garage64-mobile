@@ -40,11 +40,19 @@ export function CarsProvider({
     if (attempt === 0 && repository.initialCars) return;
 
     let alive = true;
+    let fresh = false;
     setError(null);
+    repository.getCachedCars?.().then((cached) => {
+      // a resposta nova, se chegar antes, vale mais que a guardada
+      if (!alive || fresh || cached.length === 0) return;
+      setCars(cached);
+      setReady(true);
+    });
     repository
       .getCars()
       .then((loaded) => {
         if (!alive) return;
+        fresh = true;
         setCars(loaded);
         setReady(true);
       })

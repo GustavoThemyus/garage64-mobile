@@ -6,6 +6,7 @@ export interface CarsRepository {
   // quando existe, o catálogo nasce pronto
   initialCars?: Car[];
   getCars(): Promise<Car[]>;
+  getCachedCars?(): Promise<Car[]>;
 }
 
 export const localCarsRepository: CarsRepository = {
