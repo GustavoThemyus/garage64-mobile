@@ -316,6 +316,8 @@ Consequência prática: nenhuma cor pode ser hardcoded em componente. Todo valor
 
 Com "reduzir movimento" ligado no aparelho, telas, folhas e barra não se movem.
 
+Na web, a saída de uma tela é animada pelo botão voltar do app; o voltar do navegador troca sem animação.
+
 A tabela vale para o que o app desenha. No iOS só a **tab-enter** (no conteúdo) e as microtransições dos elementos próprios são aplicadas; o resto é do sistema.
 
 ---

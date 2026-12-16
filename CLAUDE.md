@@ -71,7 +71,7 @@ O comportamento do app está especificado em `docs/spec.md`, em português. O pl
 - Pra o título grande colapsar ao rolar, e pro sistema desenhar o desfoque sob o header, **a lista da tela precisa ser o primeiro filho da tela** (um Fragment, não uma `View` embrulhando). Foi a causa do título sobreposto no Catalog.
 - A pilha raiz está em `src/navigation/RootStack`: no iOS é a nativa (gesto, vidro, conta como modal); no Android e na web é a em JavaScript (`expo-router/js-stack`, com `GestureHandlerRootView`), porque a nativa não deixa escolher duração nem curva. As opções comuns vêm de `useRootScreenOptions.ts`, que dá ao `(tabs)` um título dinâmico (`TAB_TITLES`); ao criar uma tab nova, inclua o nome ali.
 - Na web a pilha em JavaScript precisa do `fitToWindow` (`useStackTransition.ts`) em todo `cardStyle`, e o `#root` do `public/index.html` precisa de `overflow: hidden`. Sem os dois, as telas internas deixam de rolar no celular.
-- A animação da pilha em JavaScript roda na thread principal. Por isso a tela de baixo fica montada (`detachPreviousScreen: false`, pra voltar não refazer o layout dela no meio do movimento) e, na web, o card tem `willChange: "transform"`.
+- A tela de baixo fica montada (`detachPreviousScreen: false`). Na web a pilha não anima (`useStackTransition.web.ts`): quem move a tela é `PageSlide.web.tsx`, pela Web Animations API, e a saída é disparada pelo botão voltar que ele põe no header. O voltar do navegador troca sem animação, e o expo-router 58 não tem `beforeRemove`.
 - `app/carDetails.tsx` e `app/configurator.tsx` ficam na raiz do Stack e cobrem a tab bar. O configurator recebe `carId` (nova build) ou `buildId` (editar).
 - Na web o app é uma página única (`web.output: "single"`) e o HTML base é `public/index.html`. A faixa `#status-strip` de lá evita o desfoque do iOS 26 no app instalado; a cor dela, do `body` e do `theme-color` segue o tema do app (`applyWebChrome` no `ThemeProvider`), e os headers da web precisam usar `theme.background`.
 
@@ -84,7 +84,8 @@ O comportamento do app está especificado em `docs/spec.md`, em português. O pl
 **Animações.** Tempos e curvas só em `src/theme/motion.ts` (spec, seção 9.1).
 
 - Troca de aba: `useTabEnter` no componente de rolagem; em telas com FlatList, `TabList` (no iOS o estilo vai na lista, pra não quebrar o título grande; na web a FlatList ignora estilo animado e é embrulhada). `activeTab.ts` avisa por assinatura, sem estado do React, pra trocar de aba não renderizar telas de novo.
-- Android e web: telas internas com `src/navigation/useStackTransition.ts`; folhas com `BottomSheet` (Modal, ou `inline` na rota transparente `account`).
+- Android: telas internas com `src/navigation/useStackTransition.ts`; folhas com `BottomSheet` (Modal, ou `inline` na rota transparente `account`).
+- **Na web, animação nunca roda em JavaScript** (travava no celular): usar transição CSS (`components/motion/css.ts`) ou Web Animations. Por isso há pares `.web`: `useTabEnter`, `useSheetMotion`, `TabPill`, `PageSlide`, `useStackTransition`. `useShownAfterPaint` espera o primeiro desenho antes de iniciar a transição.
 - Cores e interruptor: transições de 150 ms do Reanimated (`components/motion/transitions.ts`); `Toggle` é desenhado no Android e na web e é o `Switch` do sistema no iOS.
 - "Reduzir movimento" (`useReducedMotion` do Reanimated): telas, folhas e barra não se movem.
 
