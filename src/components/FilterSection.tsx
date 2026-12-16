@@ -1,12 +1,13 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useState } from "react";
-import { Pressable, StyleSheet, Switch, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import Animated, {
   FadeIn,
   FadeOut,
   LinearTransition,
 } from "react-native-reanimated";
 
+import { Toggle } from "@/src/components/Toggle";
 import type { FilterOption } from "@/src/data/filterOptions";
 import { useI18n } from "@/src/i18n/LanguageProvider";
 import { radius, spacing, typography } from "@/src/theme/tokens";
@@ -68,10 +69,10 @@ export function FilterSection({
               <Text style={[styles.optionText, { color: theme.textPrimary }]}>
                 {option.label}
               </Text>
-              <Switch
-                trackColor={{ true: theme.accent }}
+              <Toggle
                 value={selected.includes(option.value)}
-                onValueChange={() => onToggle(option.value)}
+                onChange={() => onToggle(option.value)}
+                accessibilityLabel={option.label}
               />
             </View>
           ))}

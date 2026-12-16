@@ -1,5 +1,6 @@
-import { StyleSheet, Switch, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 
+import { Toggle } from "@/src/components/Toggle";
 import { radius, spacing, typography } from "@/src/theme/tokens";
 import { useTheme } from "@/src/theme/useTheme";
 
@@ -26,12 +27,7 @@ export function SwitchControl({
           <Text style={[styles.hint, { color: theme.textSecondary }]}>{hint}</Text>
         ) : null}
       </View>
-      <Switch
-        value={value}
-        onValueChange={onChange}
-        trackColor={{ true: theme.accent }}
-        accessibilityLabel={title}
-      />
+      <Toggle value={value} onChange={onChange} accessibilityLabel={title} />
     </View>
   );
 }

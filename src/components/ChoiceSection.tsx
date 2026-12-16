@@ -1,6 +1,8 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
+import Animated from "react-native-reanimated";
 
 import { radius, spacing, typography } from "@/src/theme/tokens";
+import { textTransition, viewTransition } from "@/src/components/motion/transitions";
 import { useTheme } from "@/src/theme/useTheme";
 
 type ChoiceSectionProps<T extends string> = {
@@ -30,24 +32,25 @@ export function ChoiceSection<T extends string>({
               key={option.id}
               onPress={() => onChange(option.id)}
               accessibilityRole="radio"
-              accessibilityState={{ selected }}
-              style={[
-                styles.chip,
-                {
-                  backgroundColor: selected
-                    ? theme.accent
-                    : theme.badgeBackground,
-                },
-              ]}
+              aria-checked={selected}
             >
-              <Text
+              <Animated.View
                 style={[
-                  styles.chipText,
-                  { color: selected ? theme.onAccent : theme.badgeText },
+                  styles.chip,
+                  { backgroundColor: selected ? theme.accent : theme.badgeBackground },
+                  viewTransition,
                 ]}
               >
-                {option.label}
-              </Text>
+                <Animated.Text
+                  style={[
+                    styles.chipText,
+                    { color: selected ? theme.onAccent : theme.badgeText },
+                    textTransition,
+                  ]}
+                >
+                  {option.label}
+                </Animated.Text>
+              </Animated.View>
             </Pressable>
           );
         })}

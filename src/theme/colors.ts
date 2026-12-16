@@ -26,6 +26,9 @@ const dark = {
   positive: "#30D158",
   negative: "#FF453A",
   shadow: "#000000",
+  // sombra na borda da tela que entra ou sai
+  edgeShadow: "rgba(0,0,0,0.10)",
+  knob: "#FFFFFF",
 };
 
 export type ThemeColors = typeof dark;
@@ -54,6 +57,8 @@ const light: ThemeColors = {
   positive: "#248A3D",
   negative: "#D70015",
   shadow: "#000000",
+  edgeShadow: "rgba(0,0,0,0.10)",
+  knob: "#FFFFFF",
 };
 
 export const colors = { dark, light };

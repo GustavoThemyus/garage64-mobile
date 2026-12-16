@@ -2,9 +2,11 @@ import SegmentedControlLib, {
   SegmentedControlProps as NativeSegmentedControlProps,
 } from "@react-native-segmented-control/segmented-control";
 import { ComponentType } from "react";
-import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import { Platform, Pressable, StyleSheet, View } from "react-native";
+import Animated from "react-native-reanimated";
 
 import { radius, typography } from "@/src/theme/tokens";
+import { textTransition, viewTransition } from "@/src/components/motion/transitions";
 import { useTheme, useThemeController } from "@/src/theme/useTheme";
 
 // A tipagem da biblioteca não casa com os tipos do React 19 e do RN 0.88 e o TypeScript recusa o componente
@@ -71,19 +73,25 @@ function JsSegmentedControl<T extends string>({
             onPress={() => onChange(option.id)}
             accessibilityRole="radio"
             accessibilityState={{ selected }}
-            style={[
-              styles.segment,
-              selected && { backgroundColor: theme.surface },
-            ]}
+            style={styles.slot}
           >
-            <Text
+            <Animated.View
               style={[
-                styles.label,
-                { color: selected ? theme.textPrimary : theme.textSecondary },
+                styles.segment,
+                { backgroundColor: selected ? theme.surface : theme.surfaceElevated },
+                viewTransition,
               ]}
             >
-              {option.label}
-            </Text>
+              <Animated.Text
+                style={[
+                  styles.label,
+                  { color: selected ? theme.textPrimary : theme.textSecondary },
+                  textTransition,
+                ]}
+              >
+                {option.label}
+              </Animated.Text>
+            </Animated.View>
           </Pressable>
         );
       })}
@@ -100,8 +108,10 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
     padding: 3,
   },
-  segment: {
+  slot: {
     flex: 1,
+  },
+  segment: {
     alignItems: "center",
     justifyContent: "center",
     borderRadius: radius.pill,

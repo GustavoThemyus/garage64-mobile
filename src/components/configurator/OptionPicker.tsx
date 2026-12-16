@@ -1,9 +1,11 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Pressable, StyleSheet, Text, View } from "react-native";
+import Animated from "react-native-reanimated";
 
 import { ControlCard } from "@/src/components/configurator/ControlCard";
 import { useI18n } from "@/src/i18n/LanguageProvider";
 import { radius, spacing, typography } from "@/src/theme/tokens";
+import { viewTransition } from "@/src/components/motion/transitions";
 import { useTheme } from "@/src/theme/useTheme";
 
 type PickerOption = {
@@ -39,17 +41,18 @@ export function OptionPicker({
               key={option.id}
               onPress={() => onChange(option.id)}
               accessibilityRole="radio"
-              accessibilityState={{ selected }}
-              style={[
-                styles.row,
-                {
-                  backgroundColor: selected
-                    ? theme.surfaceElevated
-                    : "transparent",
-                  borderColor: selected ? theme.accent : theme.separator,
-                },
-              ]}
+              aria-checked={selected}
             >
+              <Animated.View
+                style={[
+                  styles.row,
+                  {
+                    backgroundColor: selected ? theme.surfaceElevated : theme.surface,
+                    borderColor: selected ? theme.accent : theme.separator,
+                  },
+                  viewTransition,
+                ]}
+              >
               <Ionicons
                 name={selected ? "radio-button-on" : "radio-button-off"}
                 size={20}
@@ -66,6 +69,7 @@ export function OptionPicker({
                   {t.configurator.factory}
                 </Text>
               ) : null}
+              </Animated.View>
             </Pressable>
           );
         })}

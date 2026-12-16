@@ -1,6 +1,8 @@
 import { ReactNode } from "react";
-import { Pressable, StyleSheet, Text } from "react-native";
+import { Pressable, StyleSheet } from "react-native";
+import Animated from "react-native-reanimated";
 
+import { textTransition, viewTransition } from "@/src/components/motion/transitions";
 import { radius, spacing, typography } from "@/src/theme/tokens";
 import { useTheme } from "@/src/theme/useTheme";
 
@@ -28,23 +30,30 @@ export function ActionButton({
       disabled={disabled}
       accessibilityRole="button"
       accessibilityLabel={label}
-      style={({ pressed }) => [
-        styles.button,
-        {
-          backgroundColor: primary ? theme.accent : theme.surfaceElevated,
-          opacity: disabled ? 0.4 : pressed ? 0.85 : 1,
-        },
-      ]}
     >
-      {icon}
-      <Text
-        style={[
-          styles.label,
-          { color: primary ? theme.onAccent : theme.textPrimary },
-        ]}
-      >
-        {label}
-      </Text>
+      {({ pressed }) => (
+        <Animated.View
+          style={[
+            styles.button,
+            {
+              backgroundColor: primary ? theme.accent : theme.surfaceElevated,
+              opacity: disabled ? 0.4 : pressed ? 0.85 : 1,
+            },
+            viewTransition,
+          ]}
+        >
+          {icon}
+          <Animated.Text
+            style={[
+              styles.label,
+              { color: primary ? theme.onAccent : theme.textPrimary },
+              textTransition,
+            ]}
+          >
+            {label}
+          </Animated.Text>
+        </Animated.View>
+      )}
     </Pressable>
   );
 }

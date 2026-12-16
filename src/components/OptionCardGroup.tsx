@@ -1,6 +1,8 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
+import Animated from "react-native-reanimated";
 
 import { radius, spacing, typography } from "@/src/theme/tokens";
+import { textTransition, viewTransition } from "@/src/components/motion/transitions";
 import { useTheme } from "@/src/theme/useTheme";
 
 type OptionCardGroupProps<T extends string> = {
@@ -31,23 +33,27 @@ export function OptionCardGroup<T extends string>({
             accessibilityRole="radio"
             aria-checked={selected}
             accessibilityLabel={`${option.title}, ${option.hint}`}
-            style={[
-              styles.option,
-              {
-                backgroundColor: selected ? theme.surface : theme.surfaceElevated,
-                borderColor: selected ? theme.accentText : "transparent",
-              },
-            ]}
           >
+            <Animated.View
+              style={[
+                styles.option,
+                {
+                  backgroundColor: selected ? theme.surface : theme.surfaceElevated,
+                  borderColor: selected ? theme.accentText : theme.surfaceElevated,
+                },
+                viewTransition,
+              ]}
+            >
             <View style={styles.text}>
-              <Text
+              <Animated.Text
                 style={[
                   styles.title,
                   { color: selected ? theme.textPrimary : theme.textSecondary },
+                  textTransition,
                 ]}
               >
                 {option.title}
-              </Text>
+              </Animated.Text>
               <Text style={[styles.hint, { color: theme.textSecondary }]}>{option.hint}</Text>
             </View>
             <View
@@ -57,6 +63,7 @@ export function OptionCardGroup<T extends string>({
                 <View style={[styles.dot, { backgroundColor: theme.accentText }]} />
               ) : null}
             </View>
+            </Animated.View>
           </Pressable>
         );
       })}
