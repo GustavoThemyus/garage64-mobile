@@ -65,10 +65,10 @@ O comportamento do app está especificado em `docs/spec.md`, em português. O pl
 **Roteamento.** `expo-router` 58, baseado em arquivo, com rotas tipadas.
 
 - `app/_layout.tsx` é a raiz. Monta os providers nesta ordem: `AppThemeProvider`, `LanguageProvider`, `AuthProvider`, `CarsProvider`, `BuildsProvider` (com o `sessionKey` da conta), com os repositórios de `src/data/repositories.ts`. Declara opções das telas `(tabs)`, `carDetails` e `account` (modal). `unstable_settings.anchor` mantém `(tabs)` como base da pilha.
-- `app/(tabs)/_layout.tsx` usa `NativeTabs`: no iOS 26+ é a barra flutuante de vidro do sistema (forma e cápsula não são configuráveis). `_layout.web.tsx` é a barra clássica da web, porque o `NativeTabs` cai num fallback simples ali.
+- `app/(tabs)/_layout.tsx` usa as tabs em JavaScript (`expo-router/js-tabs`) com a barra própria `src/components/TabBar.tsx`: pílula flutuante, igual em todas as plataformas. A barra fica **por cima do conteúdo**: toda lista de tab precisa de `useTabBarPadding()` no fim, e o campo do chat usa `useTabBarSpace()`.
 - Cada tab é um grupo com **o próprio `Stack`**, que é quem dá o header: `(catalog)`, `(builds)`, `(assistant)`, `(settings)`. As opções comuns (título grande, cores) vêm de `src/navigation/useTabStackOptions.ts`.
 - Pra o título grande colapsar ao rolar, e pro sistema desenhar o desfoque sob o header, **a lista da tela precisa ser o primeiro filho da tela** (um Fragment, não uma `View` embrulhando). Foi a causa do título sobreposto no Catalog.
-- O título do botão de voltar do iOS vem do `title` da tela anterior. `app/_layout.tsx` dá ao `(tabs)` um título dinâmico (`getFocusedRouteNameFromRoute` + `TAB_TITLES`); ao criar uma tab nova, inclua o nome dela ali.
+- A pilha raiz é a **em JavaScript** (`expo-router/js-stack`), porque a nativa não deixa escolher duração nem curva; o botão de voltar mostra só a seta. `app/_layout.tsx` dá ao `(tabs)` um título dinâmico (`TAB_TITLES`), usado no título da aba do navegador; ao criar uma tab nova, inclua o nome ali. Precisa do `GestureHandlerRootView` na raiz.
 - `app/carDetails.tsx` e `app/configurator.tsx` ficam na raiz do Stack e cobrem a tab bar. O configurator recebe `carId` (nova build) ou `buildId` (editar).
 - Na web o app é uma página única (`web.output: "single"`) e o HTML base é `public/index.html`.
 
@@ -78,12 +78,19 @@ O comportamento do app está especificado em `docs/spec.md`, em português. O pl
 - O dado do carro **continua em inglês**, porque o motor e os filtros comparam esses valores. A tradução acontece só na hora de mostrar, pelo mapa `carText.ts` (chave é o texto em inglês). Texto novo no mock ou no catálogo de peças precisa de entrada ali, senão `verify:engine` falha.
 - Regras puras não devolvem frase pronta: validação e contas devolvem chave (`ErrorKey`), o serviço do Assistant devolve o motivo (`AssistantFailure`) e o aviso de compatibilidade é montado na tela pelo `code`.
 
+**Animações.** Tempos e curvas só em `src/theme/motion.ts` (spec, seção 9.1).
+
+- Troca de aba: `useTabEnter` no componente de rolagem; em telas com FlatList, `TabList` (no iOS o estilo vai na lista, pra não quebrar o título grande; na web a FlatList ignora estilo animado e é embrulhada). Quem diz qual aba está na tela é `components/motion/activeTab.ts`, publicado pela `TabBar`.
+- Telas internas: `useStackTransition`. Folhas de baixo: `BottomSheet` (com Modal, ou `inline` na rota transparente `account`).
+- Cores e interruptor: transições de 150 ms do Reanimated (`components/motion/transitions.ts`); `Toggle` substitui o `Switch` do sistema.
+- "Reduzir movimento" (`useReduceMotion`): telas, folhas e barra não se movem.
+
 **Tema.** `src/theme/`.
 
 - `colors.ts` é a **única** fonte de cor, com paleta dark e light. Os tokens descrevem o papel: `accent` é o amarelo de preenchimento, `accentText` é o amarelo quando é texto ou ícone (no claro vira um âmbar escuro, por contraste). O amarelo é um ouro de matiz 43; o limão anterior virava oliva ao escurecer. Nenhum hex fora deste arquivo.
 - `tokens.ts` tem `spacing`, `radius` e a escala de `typography` (corpo 17, rótulo 15, legenda 13). A fonte é a do sistema, não há `fontFamily` em lugar nenhum.
 - `ThemeProvider.tsx` guarda a preferência System, Light ou Dark no AsyncStorage e a espelha em `Appearance.setColorScheme`, pra os componentes nativos seguirem o app. `useTheme()` devolve a paleta; `useThemeController()` devolve também a preferência.
-- Vidro do sistema só onde é nativo: tab bar, botões do header, o balão de filtro e o controle segmentado do iOS (idioma em Settings e Sign in / Create account). O tema é escolhido em cartões (`OptionCardGroup`). O painel de filtros do Android e da web usa `GlassSurface`. **Os cards não usam vidro**: usam `SurfaceCard` (degradê com aro de 1 pt em degradê) e `PressHighlight` (clareia ao toque, sem escalar).
+- Vidro do sistema só onde é nativo: botões do header das tabs, o balão de filtro e o controle segmentado do iOS (idioma em Settings e Sign in / Create account). O tema é escolhido em cartões (`OptionCardGroup`). **Os cards não usam vidro**: usam `SurfaceCard` (degradê com aro de 1 pt em degradê) e `PressHighlight` (clareia ao toque, sem escalar).
 - Regra de estrutura dos cards: nunca depende do conteúdo. Nome e marca em uma linha, tipo e HP em linhas próprias no rodapé, e o card estica até a altura do vizinho da linha.
 
 **Dados.**
@@ -102,7 +109,7 @@ O comportamento do app está especificado em `docs/spec.md`, em português. O pl
 
 **Contas.** Opcionais. `src/auth/accountActions.ts` tem as regras (puras, sobre a interface `AuthGateway`, testadas com SDK falso) e `src/supabase/authGateway.ts` liga ao Supabase. `AuthProvider` expõe `status`, `account`, `actions` e `sessionKey`, que muda quando os dados passam a ser de outra pessoa (builds são relidas e o chat é limpo). Convidado é um usuário anônimo; criar conta o converte e mantém as builds. `ensureUserId` nunca guarda o id. Nome e foto ficam em `user_metadata`; fotos no bucket `avatars`. UI em `src/components/account/` e `app/account.tsx`; o botão da foto entra no `headerLeft` de `useTabStackOptions`. Sem envio de e-mail (confirmação desligada).
 
-**Filtros.** Um modelo neutro (`src/components/filters/types.ts`, montado por `filterModels.ts`) alimenta as duas formas de UI. `FilterControl` escolhe: no iOS, `NativeFilterMenu` (balão nativo ancorado no botão do header, um submenu por categoria); no Android e na web, `FilterToolbarButton` mais `FilterPanel` (popover no canto). Regra: **OU dentro de uma categoria, E entre categorias, categoria vazia não filtra** (`filterCars.ts`, `filterBuilds.ts`).
+**Filtros.** Um modelo neutro (`src/components/filters/types.ts`, montado por `filterModels.ts`) alimenta as duas formas de UI. `FilterControl` escolhe: no iOS, `NativeFilterMenu` (balão nativo ancorado no botão do header, um submenu por categoria); no Android e na web, `FilterToolbarButton` mais `FilterPanel` (folha que sobe de baixo). Regra: **OU dentro de uma categoria, E entre categorias, categoria vazia não filtra** (`filterCars.ts`, `filterBuilds.ts`).
 
 **Assistant.** `src/services/assistant.ts` (puro) tem a interface, o serviço offline e o HTTP; `src/services/index.ts` escolhe o HTTP só com `EXPO_PUBLIC_API_URL` e Supabase, mandando o token da sessão. O servidor é a função `api/assistant.ts` com a lógica em `server/assistant/` (validação, prompt com o catálogo e a data, Gemini com modelo principal e reserva, cota), testada por `verify:engine`. Segredos (`GEMINI_API_KEY`) nunca usam `EXPO_PUBLIC_`. A rewrite do `vercel.json` exclui `/api/`.
 
@@ -117,9 +124,9 @@ O comportamento do app está especificado em `docs/spec.md`, em português. O pl
 ## Estado atual
 
 - **Frontend da v1 completo**, com as 4 tabs da spec: Catalog (grade, filtros), Car Detail (7 blocos), Compare, Build Configurator (controles, resultado em tempo real, avisos de compatibilidade), Builds (editar, renomear, excluir, filtrar), Settings (tema, sobre, links) e Assistant (tela de chat completa).
-- **Visual aprovado no iPhone** (Expo Go, SDK 58): tabs nativas, balão de filtro, cards com aro em degradê. Os cartões de tema e o seletor de idioma ainda não foram vistos em aparelho.
+- **Visual aprovado no iPhone** antes das mudanças de idioma e de animação (Expo Go, SDK 58). A barra de abas nova, as transições, as folhas, o seletor de idioma e os cartões de tema foram medidos ou conferidos no navegador com um build local, **não em aparelho**.
 - **Interface em português e inglês**, incluindo os textos dos carros, com o seletor PT/EN em Settings. Conferida no navegador com um build local; não em aparelho.
-- **Web:** o header é opaco e a tab bar tem altura e folga de baixo explícitas (`_layout.web.tsx`). A web nunca terá tab nativa, título grande nem menu nativo do iOS (limite do navegador); o README explica e indica o Expo Go como experiência completa.
+- **Web:** o header é opaco. A web não tem título grande nem menu nativo do iOS (limite do navegador); o README indica o Expo Go como experiência completa.
 - **Contas no ar**, testadas contra o projeto real: converter convidado, entrar juntando builds, sair, nome, senha, foto, permissões entre usuários, exclusão e primeiro nome no Assistant. A troca de e-mail foi conferida pelo autor com um endereço real; em teste automático ela falha com `@example.com` (`email_address_invalid`), então não dá pra testar com domínio fictício. A seleção e o recorte da foto não têm confirmação registrada em aparelho.
 - **Em produção:** web na Vercel (`garage64-mobile.vercel.app`, deploy a cada push na `main`), Supabase, Assistant e CI. APK e iOS nativo não foram feitos.
 - **Supabase no ar** (projeto `garage64`, login anônimo, RLS testado com dois usuários e builds do aparelho migradas). Sem as variáveis `EXPO_PUBLIC_SUPABASE_*` o app segue local. Configuração em `README.md` (Database setup). A web na Vercel e o Expo Go usam o mesmo banco; convidados são um usuário diferente em cada aparelho.

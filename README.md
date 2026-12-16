@@ -28,7 +28,7 @@ The behavioral spec lives in [`docs/spec.md`](docs/spec.md) and is the source of
 
 **Compare.** Pick another car and see bars for power, torque, top speed, acceleration, consumption and weight. The better car fills the bar in green. The other car is green up to its own level and red up to the other car's level.
 
-**Build Configurator.** Sliders for displacement and valves, native switches for all-wheel drive and nitrous, and single choice lists for aspiration, transmission, wheels, brakes and steering. Every control starts at the factory value. Power, torque, top speed, acceleration and consumption recalculate on every change, with the difference against factory. If the car's own rules reject a choice, the build shows a warning with the reason and can still be saved.
+**Build Configurator.** Sliders for displacement and valves, switches for all-wheel drive and nitrous, and single choice lists for aspiration, transmission, wheels, brakes and steering. Every control starts at the factory value. Power, torque, top speed, acceleration and consumption recalculate on every change, with the difference against factory. If the car's own rules reject a choice, the build shows a warning with the reason and can still be saved.
 
 **Builds.** Saved builds in one-per-row cards, stored in Supabase under your account (or under an anonymous guest), or only on the device when Supabase is not configured. Tap to edit, rename, delete, and filter by base car, brand, power range and compatibility.
 
@@ -44,7 +44,7 @@ The behavioral spec lives in [`docs/spec.md`](docs/spec.md) and is the source of
 
 ### iOS look
 
-On iOS 26 and later the app uses the system Liquid Glass for the floating tab bar, the header buttons and the filter menu. Android, web, older iOS and the "Reduce Transparency" setting fall back to solid themed surfaces. The shape of the tab bar and its selection capsule are drawn by iOS and cannot be customized.
+The tab bar is drawn by the app and is the same everywhere: a floating pill whose highlight slides to the chosen tab. Tab changes, inner screens and bottom sheets are animated, and they stop moving when the device asks to reduce motion. On iOS 26 and later the header buttons and the filter menu use the system Liquid Glass.
 
 Cards are not glass. They use the Garage64 surface: a subtle gradient fill with a 1 pt gradient rim that is light at the top left corner and fades toward the bottom right, the same on every platform. A card never depends on its content for its structure, so cards in the same grid row always have the same height. Pressing a card lightens it very slightly (about 150 ms in, 120 ms out) instead of scaling it.
 
@@ -56,7 +56,7 @@ Cards are not glass. They use the Garage64 surface: a subtle gradient fill with 
 | --- | --- |
 | App | React Native `0.88`, React `19.3`, Expo SDK `58` |
 | Language | TypeScript `6`, `strict` |
-| Routing | `expo-router` `58`, file based, typed routes, native tabs |
+| Routing | `expo-router` `58`, file based, typed routes, JavaScript tabs and stack with custom transitions |
 | Data | Supabase (Postgres, anonymous and email auth, Storage for photos, Row Level Security), with a local mock of 14 cars as fallback |
 | Storage | Supabase for builds; AsyncStorage for the theme preference, the auth session and the local mode |
 | Assistant | A Vercel function that calls the Gemini API |
@@ -67,7 +67,7 @@ Cards are not glass. They use the Garage64 surface: a subtle gradient fill with 
 
 ```
 app/                       routes (expo-router)
-  (tabs)/                  native bottom tabs
+  (tabs)/                  bottom tabs
     (catalog) (builds) (assistant) (settings)   one Stack per tab
   carDetails.tsx           car detail
   configurator.tsx         build configurator
@@ -107,13 +107,13 @@ The app opens in two ways, and they are not the same experience.
 | | Web (`garage64-mobile.vercel.app`) | Expo Go (iOS) |
 | --- | --- | --- |
 | Install | none, or "Add to Home Screen" | Expo Go from the App Store, then the QR code |
-| Tab bar | classic tab bar drawn by the app | iOS 26+ floating Liquid Glass tab bar |
+| Tab bar | the app's floating bar | the same bar |
 | Header | opaque header, no large title | native header with large title that collapses on scroll, glass buttons |
 | Filters | panel in the corner | native iOS menu anchored to the button |
 | Language switch | app drawn | native segmented control |
 | Saved builds | tied to the browser | tied to the app, separate from the browser |
 
-A browser cannot draw the native iOS 26 tab bar, the glass buttons or the native menus, so the web version will always look different. **For the complete experience, run it in Expo Go.** The web version is for sharing a link with someone who has nothing installed.
+A browser cannot draw the glass buttons, the large title or the native menus, so the web version looks a little different. **For the complete experience, run it in Expo Go.** The web version is for sharing a link with someone who has nothing installed.
 
 ## Running it
 
@@ -212,7 +212,7 @@ Limits: 30 questions per user and 500 in total per day, resetting at 00:00 UTC. 
 
 **One data contradiction.** Every car has `canChangeTraction` set to false, but the Supra allows all-wheel drive. Turning it on shows the stricter warning. It is listed in the spec so the data can be fixed.
 
-**The web build has no Liquid Glass and no native iOS controls.** It uses classic tabs, an opaque header and solid surfaces. This is a limit of browsers, not a bug (see [Web or Expo Go](#web-or-expo-go)).
+**The web build has no Liquid Glass and no native iOS menus.** It uses an opaque header and solid surfaces. This is a limit of browsers, not a bug (see [Web or Expo Go](#web-or-expo-go)).
 
 **The iOS filter menu closes its submenu after each choice.** To let you pick several brands without the menu closing, it stays open after a tap, but iOS rebuilds it each time, so the open submenu collapses back to the main menu. This is a documented limit of the Expo menu API.
 

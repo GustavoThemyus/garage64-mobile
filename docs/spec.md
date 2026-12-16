@@ -39,14 +39,14 @@ O usuário navega por um catálogo, abre a ficha completa de um carro, monta bui
 3. **Assistant**
 4. **Settings**
 
-No iOS e no Android a barra de tabs é a **nativa do sistema** (no iOS 26+, a barra flutuante de vidro). Cada tab tem o próprio Stack, que dá o header com título grande. A web usa uma barra de tabs clássica, ver seção 9.
+A barra de tabs é desenhada pelo app e é igual nas três plataformas: uma pílula flutuante sobre o conteúdo, com ícone e nome em cada aba e um destaque que desliza até a escolhida. Cada tab tem o próprio Stack, que dá o header com título grande no iOS.
 
 **Foto de perfil.** No canto superior esquerdo das quatro tabs há a foto de perfil (ou as iniciais; convidado vê um ícone de pessoa). Tocar nela abre a tela **Account**. Sem banco configurado, o botão não aparece.
 
 **Telas fora das tabs** (empilhadas por cima, escondendo a tab bar):
 
 - **Car Detail** — Stack por cima do Catalog. Não é tab.
-- **Account** — modal aberto pela foto de perfil. Ver seção 8.1.
+- **Account** — folha que sobe de baixo, aberta pela foto de perfil. Ver seção 8.1.
 - **Build Configurator** — acessado de dentro do Car Detail ("Create build") ou da tab Builds (editar uma build salva).
 
 ---
@@ -117,7 +117,7 @@ Todo controle **inicia no valor padrão do carro**, vindo do mock.
 | Tipo de controle           | Aplicado a                                                                                       | Comportamento                                                                                       |
 | -------------------------- | ------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------- |
 | **Slider**                 | `specs.displacement`, `specs.valves`                                                             | Passo de 0,1 L na cilindrada e de 4 nas válvulas, começando no valor de fábrica. Motor rotativo (`valves: 0`) não tem slider de válvulas |
-| **Toggle (Switch nativo)** | Tração integral (AWD) e NOS                                                                      | Switch nativo da plataforma — muda de cor no padrão iOS/Android automaticamente. Sem texto "yes/no" |
+| **Toggle (interruptor)**   | Tração integral (AWD) e NOS                                                                      | Interruptor desenhado pelo app, com a bolinha em 150 ms. Sem texto "yes/no" |
 | **Escolha única**          | `specs.aspiration`, `specs.transmission`, `specs.wheels`, `specs.brakes`, `specs.steering`       | Lista de linhas com uma opção ativa. Não é segmented control porque os textos de fábrica (rodas, freios) são longos |
 
 **De onde vêm as opções.** O mock guarda só **um** valor por carro em cada campo categórico, o de fábrica. As opções do configurador vêm do catálogo de peças (`src/data/partsCatalog.ts`): toda lista começa com **Factory** (o texto do próprio carro) e segue com upgrades que valem pra qualquer carro, cada um com seu efeito em peso, tempo de 0 a 100 e consumo. A aspiração tem quatro opções fixas: naturally aspirated, supercharged, single turbo e twin turbo.
@@ -290,13 +290,31 @@ Consequência prática: nenhuma cor pode ser hardcoded em componente. Todo valor
 
 **Amarelo no claro.** O amarelo de preenchimento (botões, switch, barras) é o mesmo nos dois temas. Mas o amarelo puro não tem contraste sobre branco, então o **texto e os ícones** em amarelo usam um âmbar mais escuro no tema claro (token `accentText`).
 
-**Visual iOS.** No iOS 26+ o app usa o Liquid Glass do sistema na tab bar flutuante nativa, nos botões do header e no balão do filtro. Onde o vidro não existe (Android, web, iOS anterior ao 26, ou "Reduzir transparência" ligado) o painel de filtros cai numa cor sólida do tema. Conteúdo (listas de specs, textos) fica em superfície sólida; o vidro é só pra controles.
+**Visual iOS.** No iOS 26+ o app usa o Liquid Glass do sistema nos botões do header e no balão do filtro. No Android e na web o painel de filtros é uma folha de baixo. Conteúdo (listas de specs, textos) fica em superfície sólida; o vidro é só pra controles.
 
 **Cards.** Os cards de carro e de build não usam vidro. Têm a superfície própria do Garage64: preenchimento em degradê sutil e borda de 1 pt em degradê (clara no canto superior esquerdo, sumindo no inferior direito), igual em todas as plataformas. A estrutura do card não pode depender do conteúdo: nome e marca em uma linha, tipo e HP sempre em linhas próprias no rodapé, e os cards de uma mesma linha da grade têm sempre a mesma altura.
 
-**Feedback de toque.** Ao pressionar, o card clareia por inteiro e não escala. O preenchimento sobe em cerca de 150 ms, segura enquanto o dedo está em cima e volta em cerca de 120 ms. A intensidade é bem sutil, em torno de um terço da medida na referência.
+**Feedback de toque.** Ao pressionar, o card clareia por inteiro e não escala. O clareado sobe e volta em 150 ms. A intensidade é bem sutil.
 
-**Web.** A web usa uma barra de tabs clássica, pintada com os mesmos tokens, e o botão de filtro vai no header como componente. O vidro e a tab bar nativa só existem nos apps nativos.
+**Web.** Mesma barra e mesmas animações dos apps. O botão de filtro vai no header como componente. Título grande e menu nativo só existem no iOS.
+
+---
+
+### 9.1 Animações
+
+| Nome | Onde | Movimento | Tempo e curva |
+| --- | --- | --- | --- |
+| tab-enter | troca de aba | o conteúdo, sem o header, sobe 10 px enquanto aparece | 320 ms, `cubic-bezier(0.2, 0.7, 0.2, 1)` |
+| page-enter | abrir tela interna | entra da direita, a largura inteira | 320 ms, `cubic-bezier(0.2, 0.8, 0.2, 1)` |
+| page-leave | voltar | sai para a direita, com sombra `-8px 0 24px rgba(0,0,0,0.10)`; a de baixo fica parada | 320 ms, mesma curva |
+| sheet-rise / sheet-backdrop | abrir folha de baixo | o painel sobe; o fundo escurece | 320 ms `cubic-bezier(0.2, 0.8, 0.2, 1)`; 280 ms ease-out |
+| sheet-close | fechar folha | o painel desce e o fundo clareia juntos | 230 ms, `cubic-bezier(0.4, 0, 0.6, 1)` |
+| tab-highlight | barra de abas | a pílula desliza até a aba, passa um pouco e volta | 300 ms, `cubic-bezier(0.3, 1.2, 0.4, 1)` |
+| microtransições | botões, chips, opções, interruptor, toque no card | cor, posição e opacidade | 150 ms |
+
+Com "reduzir movimento" ligado no aparelho, telas, folhas e barra não se movem.
+
+No iOS o menu de filtro e o controle segmentado são do sistema e animam do jeito dele.
 
 ---
 
@@ -415,7 +433,7 @@ Itens que precisam de decisão antes ou durante a construção.
 
 10. **Campo `color`.** Existe em `info` e está preenchido nos 14 carros, mas nenhuma tela da spec o exibe. É dado morto ou entra na Car Detail? Resposta: entra na Car Detail.
 
-11. **Distribuição.** Como alguém que não é o autor abre o app no celular? Resposta: link web mais APK Android. Consequência: a seção 12 deixou de proibir a versão web, e a web ganhou um layout de tabs próprio. Plano em `docs/deploy.md`.
+11. **Distribuição.** Como alguém que não é o autor abre o app no celular? Resposta: link web mais APK Android. Consequência: a seção 12 deixou de proibir a versão web, e a web passou a ser suportada. Plano em `docs/deploy.md`.
 
 12. **Tração contraditória nos dados.** `canChangeTraction` é `false` nos 14 carros, mas `allowAWD` é `true` no Supra (que é RWD de fábrica). Ligar AWD nele gera o aviso de mudança de tração, porque a regra mais restritiva vale. Se a intenção era permitir, `canChangeTraction` do Supra precisa virar `true`.
 
@@ -430,7 +448,7 @@ Definir o que o app **não** faz é o que impede o escopo de inchar.
 - Não tem dados reais de performance. Todos os cálculos são simulados por modelo próprio.
 - Não tem edição de catálogo pelo usuário. O catálogo é fixo.
 - Não tem compartilhamento de builds entre usuários.
-- Não tem recursos exclusivos da web. A versão web existe só como forma de distribuição (seção 11, item 11): sem o vidro e a tab bar nativa do iOS.
+- Não tem recursos exclusivos da web. A versão web existe só como forma de distribuição (seção 11, item 11): sem o vidro e os menus nativos do iOS.
 
 ---
 
