@@ -5,7 +5,7 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 
 import { useTheme } from "@/src/theme/useTheme";
 import { useRootScreenOptions } from "./useRootScreenOptions";
-import { useStackTransition } from "./useStackTransition";
+import { fitToWindow, useStackTransition } from "./useStackTransition";
 
 type TabsRoute = Parameters<typeof getFocusedRouteNameFromRoute>[0];
 
@@ -33,7 +33,7 @@ export function RootStack() {
             presentation: "transparentModal",
             headerShown: false,
             animation: "none",
-            cardStyle: { backgroundColor: "transparent" },
+            cardStyle: { ...fitToWindow, backgroundColor: "transparent" },
           }}
         />
       </Stack>
