@@ -4,6 +4,7 @@ import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { InfoRow } from "@/src/components/detail/InfoRow";
 import { SectionCard } from "@/src/components/detail/SectionCard";
 import { LinkRow } from "@/src/components/LinkRow";
+import { OptionCardGroup } from "@/src/components/OptionCardGroup";
 import { SegmentedControl } from "@/src/components/SegmentedControl";
 import { CREATOR, LINKS } from "@/src/data/creator";
 import { useI18n } from "@/src/i18n/LanguageProvider";
@@ -37,15 +38,12 @@ export default function SettingsScreen() {
         </View>
       </SectionCard>
 
-      <SectionCard title={t.settings.theme}>
-        <View style={styles.control}>
-          <SegmentedControl
-            options={THEMES.map((id) => ({ id, label: t.settings.themes[id].title }))}
-            value={preference}
-            onChange={setPreference}
-          />
-        </View>
-      </SectionCard>
+      <OptionCardGroup
+        title={t.settings.theme}
+        options={THEMES.map((id) => ({ id, ...t.settings.themes[id] }))}
+        value={preference}
+        onChange={setPreference}
+      />
 
       <SectionCard title={t.settings.aboutProject}>
         <Text style={[styles.paragraph, { color: theme.textPrimary }]}>
