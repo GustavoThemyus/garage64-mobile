@@ -54,7 +54,7 @@ O projeto da Vercel aponta pro repositório e publica a cada push na `main`.
 
 - `web.output: "single"`: uma página só. A rewrite do `vercel.json` manda tudo pra `/`, **menos `/api/`**, que são as funções.
 - PWA: `public/manifest.json`, ícones e `public/index.html`. Sem service worker.
-- A web usa a mesma barra de abas e as mesmas animações dos apps, com header opaco e `confirm` do navegador. Sem vidro e sem menus nativos do iOS.
+- A web usa a barra de abas e as animações desenhadas pelo app (as mesmas do Android), com header opaco e `confirm` do navegador. Sem vidro e sem componentes nativos do iOS. O export gera um bundle único (`asyncRoutes: false`), pra trocar de tela não esperar outro arquivo baixar.
 - Conferir localmente: `npm run build:web` e `npx expo serve`.
 
 ---

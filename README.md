@@ -22,7 +22,7 @@ The behavioral spec lives in [`docs/spec.md`](docs/spec.md) and is the source of
 
 ## What works today
 
-**Catalog.** A responsive grid of car cards with a press animation. The column count adapts to screen width: 2, 3 or 4. The header button filters by brand, country and type. On iOS it opens a native menu anchored to the button, with one submenu per category. On Android and the web it opens a panel in the corner. Values inside one category add up and categories narrow each other, so Nissan plus Toyota plus Sports Coupe shows the sports coupes of those two brands. "Clear all" resets it.
+**Catalog.** A responsive grid of car cards with a press animation. The column count adapts to screen width: 2, 3 or 4. The header button filters by brand, country and type. On iOS it opens a native menu anchored to the button, with one submenu per category. On Android and the web it opens a balloon in the corner, under the button. Values inside one category add up and categories narrow each other, so Nissan plus Toyota plus Sports Coupe shows the sports coupes of those two brands. "Clear all" resets it.
 
 **Car Detail.** Hero image, identification, type, performance tiles, the full factory spec sheet, curiosities and media appearances (long ones wrap inside their chips). Fields come from the data and are formatted by what they mean: weight is kilograms and pounds, torque is a value at an RPM.
 
@@ -42,9 +42,11 @@ The behavioral spec lives in [`docs/spec.md`](docs/spec.md) and is the source of
 
 **Theme.** Every color comes from one token set with a real light and dark palette. Components hold no hardcoded colors.
 
-### iOS look
+### Native on iOS, drawn by the app elsewhere
 
-The tab bar is drawn by the app and is the same everywhere: a floating pill whose highlight slides to the chosen tab. Tab changes, inner screens and bottom sheets are animated, and they stop moving when the device asks to reduce motion. On iOS 26 and later the header buttons and the filter menu use the system Liquid Glass.
+On iOS the app uses the system components wherever there is one, with their own animations and Liquid Glass on iOS 26 and later: tab bar, screen transitions, header buttons, filter menu, account modal, car picker sheet, rename alert and switches. Android and the web have no Liquid Glass, so the app draws them: a floating pill tab bar 21 px from the edges, with a highlight that slides to the chosen tab, a filter balloon, bottom sheets and animated screen transitions. All of it stops moving when the device asks to reduce motion.
+
+While data loads the screens show skeletons in the shape of the content.
 
 Cards are not glass. They use the Garage64 surface: a subtle gradient fill with a 1 pt gradient rim that is light at the top left corner and fades toward the bottom right, the same on every platform. A card never depends on its content for its structure, so cards in the same grid row always have the same height. Pressing a card lightens it very slightly (about 150 ms in, 120 ms out) instead of scaling it.
 
@@ -56,11 +58,12 @@ Cards are not glass. They use the Garage64 surface: a subtle gradient fill with 
 | --- | --- |
 | App | React Native `0.88`, React `19.3`, Expo SDK `58` |
 | Language | TypeScript `6`, `strict` |
-| Routing | `expo-router` `58`, file based, typed routes, JavaScript tabs and stack with custom transitions |
+| Routing | `expo-router` `58`, file based, typed routes; native tabs and stack on iOS, JavaScript ones with custom transitions on Android and web |
 | Data | Supabase (Postgres, anonymous and email auth, Storage for photos, Row Level Security), with a local mock of 14 cars as fallback |
 | Storage | Supabase for builds; AsyncStorage for the theme preference, the auth session and the local mode |
 | Assistant | A Vercel function that calls the Gemini API |
 | Styling | `StyleSheet`, a central theme module, Reanimated for motion |
+| Performance | React Compiler, `expo-image` with disk cache and small card images, one web bundle, cached catalog |
 | Delivery | Web on Vercel, CI on GitHub Actions |
 
 ### Project structure
@@ -107,10 +110,11 @@ The app opens in two ways, and they are not the same experience.
 | | Web (`garage64-mobile.vercel.app`) | Expo Go (iOS) |
 | --- | --- | --- |
 | Install | none, or "Add to Home Screen" | Expo Go from the App Store, then the QR code |
-| Tab bar | the app's floating bar | the same bar |
+| Tab bar | the app's floating bar | the system tab bar |
 | Header | opaque header, no large title | native header with large title that collapses on scroll, glass buttons |
-| Filters | panel in the corner | native iOS menu anchored to the button |
+| Filters | balloon in the corner | native iOS menu anchored to the button |
 | Language switch | app drawn | native segmented control |
+| Switches, account, car picker, rename | app drawn | system switch, modal, sheet and alert |
 | Saved builds | tied to the browser | tied to the app, separate from the browser |
 
 A browser cannot draw the glass buttons, the large title or the native menus, so the web version looks a little different. **For the complete experience, run it in Expo Go.** The web version is for sharing a link with someone who has nothing installed.
@@ -208,7 +212,7 @@ Limits: 30 questions per user and 500 in total per day, resetting at 00:00 UTC. 
 
 **The Assistant can be wrong and has no live data.** Answers come from a language model on a free tier, with daily limits. Google Search is not available on that tier, so figures that change over time (fleet size, prices, laws) come from the model's training, may be outdated or differ between answers. The conversation is not saved.
 
-**Car images come from third party URLs.** They are not cached, can disappear, and are not covered by the license.
+**Car images come from third party URLs.** They are cached on the device after the first load, but can disappear at the source and are not covered by the license.
 
 **One data contradiction.** Every car has `canChangeTraction` set to false, but the Supra allows all-wheel drive. Turning it on shows the stricter warning. It is listed in the spec so the data can be fixed.
 

@@ -64,11 +64,12 @@ O comportamento do app está especificado em `docs/spec.md`, em português. O pl
 
 **Roteamento.** `expo-router` 58, baseado em arquivo, com rotas tipadas.
 
-- `app/_layout.tsx` é a raiz. Monta os providers nesta ordem: `AppThemeProvider`, `LanguageProvider`, `AuthProvider`, `CarsProvider`, `BuildsProvider` (com o `sessionKey` da conta), com os repositórios de `src/data/repositories.ts`. Declara opções das telas `(tabs)`, `carDetails` e `account` (modal). `unstable_settings.anchor` mantém `(tabs)` como base da pilha.
-- `app/(tabs)/_layout.tsx` usa as tabs em JavaScript (`expo-router/js-tabs`) com a barra própria `src/components/TabBar.tsx`: pílula flutuante, igual em todas as plataformas. A barra fica **por cima do conteúdo**: toda lista de tab precisa de `useTabBarPadding()` no fim, e o campo do chat usa `useTabBarSpace()`.
+- `app/_layout.tsx` é a raiz. Monta os providers nesta ordem: `AppThemeProvider`, `LanguageProvider`, `AuthProvider`, `CarsProvider`, `BuildsProvider` (com o `sessionKey` da conta), com os repositórios de `src/data/repositories.ts`, e renderiza `<RootStack />`. `unstable_settings.anchor` mantém `(tabs)` como base da pilha.
+- **Nativo no iOS, desenhado pelo app no resto.** A divisão é por arquivo `.ios.tsx` ao lado do base (usado por Android, web e pelo tsc): `(tabs)/_layout`, `account`, `navigation/RootStack`, `BottomSheet`, `RenameBuildModal`, `Toggle`, `tabBarSpace`. Ao mudar um, confira o par.
+- `app/(tabs)/_layout.ios.tsx` usa `NativeTabs` (barra do sistema) e publica a aba ativa em `activeTab.ts`. `app/(tabs)/_layout.tsx` (Android e web) usa as tabs em JavaScript (`expo-router/js-tabs`) com `src/components/TabBar.tsx`: pílula flutuante a 21 px das bordas, **por cima do conteúdo**. Toda lista de tab soma `useTabBarSpace()` (de `tabBarSpace`, 0 no iOS) ao preenchimento do fim.
 - Cada tab é um grupo com **o próprio `Stack`**, que é quem dá o header: `(catalog)`, `(builds)`, `(assistant)`, `(settings)`. As opções comuns (título grande, cores) vêm de `src/navigation/useTabStackOptions.ts`.
 - Pra o título grande colapsar ao rolar, e pro sistema desenhar o desfoque sob o header, **a lista da tela precisa ser o primeiro filho da tela** (um Fragment, não uma `View` embrulhando). Foi a causa do título sobreposto no Catalog.
-- A pilha raiz é a **em JavaScript** (`expo-router/js-stack`), porque a nativa não deixa escolher duração nem curva; o botão de voltar mostra só a seta. `app/_layout.tsx` dá ao `(tabs)` um título dinâmico (`TAB_TITLES`), usado no título da aba do navegador; ao criar uma tab nova, inclua o nome ali. Precisa do `GestureHandlerRootView` na raiz.
+- A pilha raiz está em `src/navigation/RootStack`: no iOS é a nativa (gesto, vidro, conta como modal); no Android e na web é a em JavaScript (`expo-router/js-stack`, com `GestureHandlerRootView`), porque a nativa não deixa escolher duração nem curva. As opções comuns vêm de `useRootScreenOptions.ts`, que dá ao `(tabs)` um título dinâmico (`TAB_TITLES`); ao criar uma tab nova, inclua o nome ali.
 - `app/carDetails.tsx` e `app/configurator.tsx` ficam na raiz do Stack e cobrem a tab bar. O configurator recebe `carId` (nova build) ou `buildId` (editar).
 - Na web o app é uma página única (`web.output: "single"`) e o HTML base é `public/index.html`.
 
@@ -80,17 +81,24 @@ O comportamento do app está especificado em `docs/spec.md`, em português. O pl
 
 **Animações.** Tempos e curvas só em `src/theme/motion.ts` (spec, seção 9.1).
 
-- Troca de aba: `useTabEnter` no componente de rolagem; em telas com FlatList, `TabList` (no iOS o estilo vai na lista, pra não quebrar o título grande; na web a FlatList ignora estilo animado e é embrulhada). Quem diz qual aba está na tela é `components/motion/activeTab.ts`, publicado pela `TabBar`.
-- Telas internas: `useStackTransition`. Folhas de baixo: `BottomSheet` (com Modal, ou `inline` na rota transparente `account`).
-- Cores e interruptor: transições de 150 ms do Reanimated (`components/motion/transitions.ts`); `Toggle` substitui o `Switch` do sistema.
-- "Reduzir movimento" (`useReduceMotion`): telas, folhas e barra não se movem.
+- Troca de aba: `useTabEnter` no componente de rolagem; em telas com FlatList, `TabList` (no iOS o estilo vai na lista, pra não quebrar o título grande; na web a FlatList ignora estilo animado e é embrulhada). `activeTab.ts` avisa por assinatura, sem estado do React, pra trocar de aba não renderizar telas de novo.
+- Android e web: telas internas com `src/navigation/useStackTransition.ts`; folhas com `BottomSheet` (Modal, ou `inline` na rota transparente `account`).
+- Cores e interruptor: transições de 150 ms do Reanimated (`components/motion/transitions.ts`); `Toggle` é desenhado no Android e na web e é o `Switch` do sistema no iOS.
+- "Reduzir movimento" (`useReducedMotion` do Reanimated): telas, folhas e barra não se movem.
+
+**Desempenho e carregamento.**
+
+- Foto de carro sempre por `src/components/CarImage.tsx` (`expo-image`, cache em disco, volta pra URL original se a menor falhar). `src/data/imageUrl.ts` mapeia cada foto do mock pra uma variante de 600 px; foto nova precisa de entrada ali. O destaque do detalhe usa `full`.
+- Carregamento é skeleton (`src/components/skeleton/`), nunca spinner ou texto. A web ainda tem um em `public/index.html`, antes do JavaScript.
+- O repositório do Supabase guarda o último catálogo no AsyncStorage (`garage64:cars:v1`, `getCachedCars`).
+- `app.json`: React Compiler ligado e `asyncRoutes: false` (bundle web único).
 
 **Tema.** `src/theme/`.
 
 - `colors.ts` é a **única** fonte de cor, com paleta dark e light. Os tokens descrevem o papel: `accent` é o amarelo de preenchimento, `accentText` é o amarelo quando é texto ou ícone (no claro vira um âmbar escuro, por contraste). O amarelo é um ouro de matiz 43; o limão anterior virava oliva ao escurecer. Nenhum hex fora deste arquivo.
 - `tokens.ts` tem `spacing`, `radius` e a escala de `typography` (corpo 17, rótulo 15, legenda 13). A fonte é a do sistema, não há `fontFamily` em lugar nenhum.
 - `ThemeProvider.tsx` guarda a preferência System, Light ou Dark no AsyncStorage e a espelha em `Appearance.setColorScheme`, pra os componentes nativos seguirem o app. `useTheme()` devolve a paleta; `useThemeController()` devolve também a preferência.
-- Vidro do sistema só onde é nativo: botões do header das tabs, o balão de filtro e o controle segmentado do iOS (idioma em Settings e Sign in / Create account). O tema é escolhido em cartões (`OptionCardGroup`). **Os cards não usam vidro**: usam `SurfaceCard` (degradê com aro de 1 pt em degradê) e `PressHighlight` (clareia ao toque, sem escalar).
+- Vidro do sistema só onde é nativo (iOS): barra de abas, botões do header, balão de filtro e controle segmentado (idioma em Settings e Sign in / Create account). O tema é escolhido em cartões (`OptionCardGroup`). **Os cards não usam vidro**: usam `SurfaceCard` (degradê com aro de 1 pt em degradê) e `PressHighlight` (clareia ao toque, sem escalar).
 - Regra de estrutura dos cards: nunca depende do conteúdo. Nome e marca em uma linha, tipo e HP em linhas próprias no rodapé, e o card estica até a altura do vizinho da linha.
 
 **Dados.**
@@ -109,7 +117,7 @@ O comportamento do app está especificado em `docs/spec.md`, em português. O pl
 
 **Contas.** Opcionais. `src/auth/accountActions.ts` tem as regras (puras, sobre a interface `AuthGateway`, testadas com SDK falso) e `src/supabase/authGateway.ts` liga ao Supabase. `AuthProvider` expõe `status`, `account`, `actions` e `sessionKey`, que muda quando os dados passam a ser de outra pessoa (builds são relidas e o chat é limpo). Convidado é um usuário anônimo; criar conta o converte e mantém as builds. `ensureUserId` nunca guarda o id. Nome e foto ficam em `user_metadata`; fotos no bucket `avatars`. UI em `src/components/account/` e `app/account.tsx`; o botão da foto entra no `headerLeft` de `useTabStackOptions`. Sem envio de e-mail (confirmação desligada).
 
-**Filtros.** Um modelo neutro (`src/components/filters/types.ts`, montado por `filterModels.ts`) alimenta as duas formas de UI. `FilterControl` escolhe: no iOS, `NativeFilterMenu` (balão nativo ancorado no botão do header, um submenu por categoria); no Android e na web, `FilterToolbarButton` mais `FilterPanel` (folha que sobe de baixo). Regra: **OU dentro de uma categoria, E entre categorias, categoria vazia não filtra** (`filterCars.ts`, `filterBuilds.ts`).
+**Filtros.** Um modelo neutro (`src/components/filters/types.ts`, montado por `filterModels.ts`) alimenta as duas formas de UI. `FilterControl` escolhe: no iOS, `NativeFilterMenu` (balão nativo ancorado no botão do header, um submenu por categoria); no Android e na web, `FilterToolbarButton` mais `FilterPanel` (balão no canto, sob o botão). Regra: **OU dentro de uma categoria, E entre categorias, categoria vazia não filtra** (`filterCars.ts`, `filterBuilds.ts`).
 
 **Assistant.** `src/services/assistant.ts` (puro) tem a interface, o serviço offline e o HTTP; `src/services/index.ts` escolhe o HTTP só com `EXPO_PUBLIC_API_URL` e Supabase, mandando o token da sessão. O servidor é a função `api/assistant.ts` com a lógica em `server/assistant/` (validação, prompt com o catálogo e a data, Gemini com modelo principal e reserva, cota), testada por `verify:engine`. Segredos (`GEMINI_API_KEY`) nunca usam `EXPO_PUBLIC_`. A rewrite do `vercel.json` exclui `/api/`.
 
@@ -124,7 +132,7 @@ O comportamento do app está especificado em `docs/spec.md`, em português. O pl
 ## Estado atual
 
 - **Frontend da v1 completo**, com as 4 tabs da spec: Catalog (grade, filtros), Car Detail (7 blocos), Compare, Build Configurator (controles, resultado em tempo real, avisos de compatibilidade), Builds (editar, renomear, excluir, filtrar), Settings (tema, sobre, links) e Assistant (tela de chat completa).
-- **Visual aprovado no iPhone** antes das mudanças de idioma e de animação (Expo Go, SDK 58). A barra de abas nova, as transições, as folhas, o seletor de idioma e os cartões de tema foram medidos ou conferidos no navegador com um build local, **não em aparelho**.
+- **Visual aprovado no iPhone** antes das mudanças de idioma, animação, componentes nativos e skeletons (Expo Go, SDK 58). O que veio depois foi conferido no navegador com um build local e pelos exports, **não em aparelho**; os arquivos `.ios.tsx` novos nunca rodaram num iPhone.
 - **Interface em português e inglês**, incluindo os textos dos carros, com o seletor PT/EN em Settings. Conferida no navegador com um build local; não em aparelho.
 - **Web:** o header é opaco. A web não tem título grande nem menu nativo do iOS (limite do navegador); o README indica o Expo Go como experiência completa.
 - **Contas no ar**, testadas contra o projeto real: converter convidado, entrar juntando builds, sair, nome, senha, foto, permissões entre usuários, exclusão e primeiro nome no Assistant. A troca de e-mail foi conferida pelo autor com um endereço real; em teste automático ela falha com `@example.com` (`email_address_invalid`), então não dá pra testar com domínio fictício. A seleção e o recorte da foto não têm confirmação registrada em aparelho.
@@ -141,7 +149,7 @@ O comportamento do app está especificado em `docs/spec.md`, em português. O pl
 
 - **Não existe utility-class CSS neste projeto.** Sem NativeWind nem Tailwind. `className` **não funciona**: toda estilização é `StyleSheet.create`.
 - **O Expo Go só abre o SDK mais recente.** Quando sair um SDK novo e o Expo Go da loja atualizar, o projeto precisa subir de SDK pra continuar abrindo lá.
-- **Imagens dos carros vêm de URLs de terceiros**, sem cache e sem garantia de continuarem no ar, e fora da licença do repositório. Hospedar as próprias resolve.
+- **Imagens dos carros vêm de URLs de terceiros**, sem garantia de continuarem no ar e fora da licença do repositório. Há cache no aparelho, mas hospedar as próprias resolve.
 - **Dado contraditório no mock:** `canChangeTraction` é `false` nos 14 carros, mas o Supra aceita AWD. Ligar AWD nele mostra o aviso mais restritivo (`docs/spec.md`, seção 11 item 12).
 - **O balão de filtro do iOS volta ao menu principal depois de cada escolha múltipla.** É uma limitação documentada do `unstable_keepPresented` do Expo.
 - **O identificador do app é provisório** e não muda depois de publicado.

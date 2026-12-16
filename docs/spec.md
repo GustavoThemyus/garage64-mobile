@@ -39,14 +39,14 @@ O usuário navega por um catálogo, abre a ficha completa de um carro, monta bui
 3. **Assistant**
 4. **Settings**
 
-A barra de tabs é desenhada pelo app e é igual nas três plataformas: uma pílula flutuante sobre o conteúdo, com ícone e nome em cada aba e um destaque que desliza até a escolhida. Cada tab tem o próprio Stack, que dá o header com título grande no iOS.
+A barra de tabs depende da plataforma. No **iOS** é a barra do sistema (Liquid Glass no iOS 26+), com a animação dele. No **Android e na web** é desenhada pelo app: uma pílula flutuante sobre o conteúdo, a 21 px das laterais e de baixo (no Android, 21 px acima da área de gestos), com ícone e nome em cada aba e um destaque que desliza até a escolhida. Cada tab tem o próprio Stack, que dá o header com título grande no iOS.
 
 **Foto de perfil.** No canto superior esquerdo das quatro tabs há a foto de perfil (ou as iniciais; convidado vê um ícone de pessoa). Tocar nela abre a tela **Account**. Sem banco configurado, o botão não aparece.
 
 **Telas fora das tabs** (empilhadas por cima, escondendo a tab bar):
 
 - **Car Detail** — Stack por cima do Catalog. Não é tab.
-- **Account** — folha que sobe de baixo, aberta pela foto de perfil. Ver seção 8.1.
+- **Account** — aberta pela foto de perfil. No iOS é o modal do sistema; no Android e na web, uma folha que sobe de baixo. Ver seção 8.1.
 - **Build Configurator** — acessado de dentro do Car Detail ("Create build") ou da tab Builds (editar uma build salva).
 
 ---
@@ -70,7 +70,7 @@ Toque no card → abre **Car Detail**.
 
 ### 4.1.1 Filtros
 
-Botão de filtro no header do Catalog, com três categorias: **marca**, **país** e **tipo**. No iOS abre um **balão de menu nativo** ancorado no botão, com um submenu por categoria, o título "N cars" no topo e "Clear all" no fim. No Android e na web abre um **painel** em popover no canto, sob o botão, com as mesmas opções. As opções saem do próprio catálogo, então um carro novo aparece nos filtros sozinho. O país é mostrado pelo nome (Japan), não pelo código (JP).
+Botão de filtro no header do Catalog, com três categorias: **marca**, **país** e **tipo**. No iOS abre um **balão de menu nativo** ancorado no botão, com um submenu por categoria, o título "N cars" no topo e "Clear all" no fim. No Android e na web abre um **balão** no canto, sob o botão, com as mesmas opções. As opções saem do próprio catálogo, então um carro novo aparece nos filtros sozinho. O país é mostrado pelo nome (Japan), não pelo código (JP).
 
 **Regra de combinação:**
 
@@ -78,7 +78,7 @@ Botão de filtro no header do Catalog, com três categorias: **marca**, **país*
 - **Entre categorias é E.** Marcar Nissan, Toyota e Sports Coupe mostra só os Sports Coupe dessas duas marcas.
 - **Categoria sem nada marcado não filtra.** Sem nenhum filtro, aparecem todos os carros.
 
-No painel (Android e web), fecha tocando fora ou em "Show N cars". "Clear all" desmarca tudo nos dois. No balão do iOS a escolha múltipla não fecha o menu a cada toque, mas o iOS recria o menu e o submenu aberto volta pro menu principal (limitação documentada do Expo). Escolha única fecha o balão ao escolher.
+No Android e na web, o balão fecha tocando fora ou em "Show N cars". "Clear all" desmarca tudo nos dois. No balão do iOS a escolha múltipla não fecha o menu a cada toque, mas o iOS recria o menu e o submenu aberto volta pro menu principal (limitação documentada do Expo). Escolha única fecha o balão ao escolher.
 
 ### 4.2 Car Detail
 
@@ -117,7 +117,7 @@ Todo controle **inicia no valor padrão do carro**, vindo do mock.
 | Tipo de controle           | Aplicado a                                                                                       | Comportamento                                                                                       |
 | -------------------------- | ------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------- |
 | **Slider**                 | `specs.displacement`, `specs.valves`                                                             | Passo de 0,1 L na cilindrada e de 4 nas válvulas, começando no valor de fábrica. Motor rotativo (`valves: 0`) não tem slider de válvulas |
-| **Toggle (interruptor)**   | Tração integral (AWD) e NOS                                                                      | Interruptor desenhado pelo app, com a bolinha em 150 ms. Sem texto "yes/no" |
+| **Toggle (interruptor)**   | Tração integral (AWD) e NOS                                                                      | Interruptor do sistema no iOS; no Android e na web, desenhado pelo app, com a bolinha em 150 ms. Sem texto "yes/no" |
 | **Escolha única**          | `specs.aspiration`, `specs.transmission`, `specs.wheels`, `specs.brakes`, `specs.steering`       | Lista de linhas com uma opção ativa. Não é segmented control porque os textos de fábrica (rodas, freios) são longos |
 
 **De onde vêm as opções.** O mock guarda só **um** valor por carro em cada campo categórico, o de fábrica. As opções do configurador vêm do catálogo de peças (`src/data/partsCatalog.ts`): toda lista começa com **Factory** (o texto do próprio carro) e segue com upgrades que valem pra qualquer carro, cada um com seu efeito em peso, tempo de 0 a 100 e consumo. A aspiração tem quatro opções fixas: naturally aspirated, supercharged, single turbo e twin turbo.
@@ -221,7 +221,7 @@ Tocar no card abre o configurador em modo edição. As builds aparecem da mais r
 - **Renomear** builds (lápis no card, abre um modal)
 - **Excluir** builds (lixeira no card, pede confirmação)
 
-**Critérios de filtro** (todos opcionais e combináveis, seção 11 item 5): carro base, marca, faixa de HP e compatibilidade. Usam o mesmo balão (iOS) e o mesmo painel (Android e web) do Catalog.
+**Critérios de filtro** (todos opcionais e combináveis, seção 11 item 5): carro base, marca, faixa de HP e compatibilidade. Usam o mesmo menu (iOS) e o mesmo balão do app (Android e web) do Catalog.
 
 - Carro base e marca: múltipla escolha, OU dentro do critério. As opções são só as dos carros que têm build salva.
 - Faixa de HP, escolha única: Any, Under 200, 200 to 300, 300 to 400, 400 and up. Cada faixa é `[min, max)`: 300 HP cai em "300 to 400".
@@ -290,13 +290,15 @@ Consequência prática: nenhuma cor pode ser hardcoded em componente. Todo valor
 
 **Amarelo no claro.** O amarelo de preenchimento (botões, switch, barras) é o mesmo nos dois temas. Mas o amarelo puro não tem contraste sobre branco, então o **texto e os ícones** em amarelo usam um âmbar mais escuro no tema claro (token `accentText`).
 
-**Visual iOS.** No iOS 26+ o app usa o Liquid Glass do sistema nos botões do header e no balão do filtro. No Android e na web o painel de filtros é uma folha de baixo. Conteúdo (listas de specs, textos) fica em superfície sólida; o vidro é só pra controles.
+**Nativo e desenhado pelo app.** Onde o iOS tem componente próprio, o app usa o do sistema, com a animação dele: barra de abas, pilha de telas, modal da conta, folha do seletor de carro, alerta para renomear a build, interruptor, menu de filtro e controle segmentado. No Android e na web esses elementos são desenhados pelo app e animados conforme a seção 9.1. O filtro no Android e na web é um balão no canto, sob o botão do header. Conteúdo (listas de specs, textos) fica em superfície sólida; o vidro é só pra controles.
 
 **Cards.** Os cards de carro e de build não usam vidro. Têm a superfície própria do Garage64: preenchimento em degradê sutil e borda de 1 pt em degradê (clara no canto superior esquerdo, sumindo no inferior direito), igual em todas as plataformas. A estrutura do card não pode depender do conteúdo: nome e marca em uma linha, tipo e HP sempre em linhas próprias no rodapé, e os cards de uma mesma linha da grade têm sempre a mesma altura.
 
 **Feedback de toque.** Ao pressionar, o card clareia por inteiro e não escala. O clareado sobe e volta em 150 ms. A intensidade é bem sutil.
 
-**Web.** Mesma barra e mesmas animações dos apps. O botão de filtro vai no header como componente. Título grande e menu nativo só existem no iOS.
+**Web.** Mesma barra e mesmas animações do Android. O botão de filtro vai no header como componente. Título grande e menu nativo só existem no iOS.
+
+**Carregamento.** Enquanto algo carrega (catálogo, detalhe, configurador, builds, conta, resposta do Assistant), a tela mostra um **skeleton**: blocos no formato do conteúdo, pulsando juntos. Na web, o `index.html` já traz um skeleton enquanto o JavaScript baixa. Com o banco configurado, o catálogo da última resposta fica guardado no aparelho e aparece na hora na abertura seguinte, enquanto a resposta nova é buscada.
 
 ---
 
@@ -314,7 +316,7 @@ Consequência prática: nenhuma cor pode ser hardcoded em componente. Todo valor
 
 Com "reduzir movimento" ligado no aparelho, telas, folhas e barra não se movem.
 
-No iOS o menu de filtro e o controle segmentado são do sistema e animam do jeito dele.
+A tabela vale para o que o app desenha. No iOS só a **tab-enter** (no conteúdo) e as microtransições dos elementos próprios são aplicadas; o resto é do sistema.
 
 ---
 
